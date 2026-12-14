@@ -24,13 +24,9 @@ async function onSubmit(values: RecipeInput) {
   error.value = null
 
   try {
-    // `categoryIds` is dropped rather than sent empty: the form has no category
-    // picker, so an empty array would wipe whatever the recipe already has.
-    const { categoryIds: _categoryIds, ...body } = values
-
     await $fetch(`/api/recipes/${recipeId.value}`, {
       method: 'PUT',
-      body,
+      body: values,
     })
     await navigateTo(`/dashboard/${recipeId.value}`)
   }
@@ -50,6 +46,9 @@ async function onDelete() {
 
   try {
     await $fetch(`/api/recipes/${recipeId.value}`, { method: 'DELETE' })
+    // The form's picker holds the categories entry open across this navigation,
+    // so without a refresh the dashboard would inherit the old recipe counts.
+    await refreshNuxtData('categories')
     await navigateTo('/dashboard')
   }
   catch {

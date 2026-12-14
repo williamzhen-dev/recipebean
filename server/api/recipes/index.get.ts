@@ -1,12 +1,14 @@
 import type { SQL } from 'drizzle-orm'
-import { and, eq } from 'drizzle-orm'
+import { and, eq, inArray } from 'drizzle-orm'
 import * as z from 'zod'
 import { useDb } from '~~/server/db'
-import { recipesTable } from '~~/server/db/schema'
+import { recipesCategoriesTable, recipesTable } from '~~/server/db/schema'
 import { requireAuth } from '~~/server/utils/auth'
+import { recipeRelations, withCategories } from '~~/server/utils/recipes'
 
 const querySchema = z.object({
   favorite: z.coerce.boolean().optional(),
+  category: z.uuid().optional(),
 })
 
 export default defineEventHandler(async (event) => {
@@ -21,13 +23,23 @@ export default defineEventHandler(async (event) => {
     filters.push(eq(recipesTable.isFavorite, true))
   }
 
+  if (query.category) {
+    filters.push(inArray(
+      recipesTable.id,
+      db
+        .select({ id: recipesCategoriesTable.recipeId })
+        .from(recipesCategoriesTable)
+        .where(eq(recipesCategoriesTable.categoryId, query.category)),
+    ))
+  }
+
   const recipes = await db.query.recipesTable.findMany({
     where: and(
       eq(recipesTable.userId, user.id),
       ...filters,
     ),
-    with: { image: true },
+    with: recipeRelations,
   })
 
-  return recipes
+  return recipes.map(withCategories)
 })

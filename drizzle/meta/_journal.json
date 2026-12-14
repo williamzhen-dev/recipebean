@@ -15,6 +15,13 @@
       "when": 1787707995747,
       "tag": "0001_special_puppet_master",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797206620075,
+      "tag": "0002_clever_otto_octavius",
+      "breakpoints": true
     }
   ]
 }

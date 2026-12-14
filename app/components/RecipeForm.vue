@@ -8,6 +8,7 @@ import { formatIngredient, parseIngredient } from '~~/shared/lib/ingredient-pars
 import { createRecipeSchema } from '~~/shared/schemas/recipes'
 import { cn } from '~/lib/utils'
 import { withInstructionSteps } from '~/utils/recipes'
+import CategoryPicker from './category/CategoryPicker.vue'
 
 const props = defineProps<{
   title: string
@@ -41,6 +42,12 @@ const { r$ } = useRegleSchema({
   ...props.initialValue,
 }, createRecipeSchema, {
   autoDirty: false,
+})
+
+// Read by the create page, which remounts this form on import and has to carry
+// the picked categories across.
+defineExpose({
+  categoryIds: computed(() => [...r$.$value.categoryIds]),
 })
 
 const currentIngredient = ref('')
@@ -357,6 +364,12 @@ async function onSubmit() {
                 </NumberField>
               </Field>
             </div>
+            <Field class="gap-1">
+              <FieldLabel for="recipe-form-categories">
+                Categories
+              </FieldLabel>
+              <CategoryPicker id="recipe-form-categories" v-model="r$.$value.categoryIds" />
+            </Field>
           </FieldGroup>
         </FieldSet>
 

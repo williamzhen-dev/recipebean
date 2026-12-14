@@ -3,6 +3,7 @@ import * as z from 'zod'
 import { useDb } from '~~/server/db'
 import { recipesTable } from '~~/server/db/schema'
 import { requireAuth } from '~~/server/utils/auth'
+import { recipeRelations, withCategories } from '~~/server/utils/recipes'
 
 const paramsSchema = z.object({
   id: z.string(),
@@ -19,7 +20,7 @@ export default defineEventHandler(async (event) => {
       eq(recipesTable.userId, user.id),
       eq(recipesTable.id, params.id),
     ),
-    with: { image: true },
+    with: recipeRelations,
   })
 
   if (!recipe) {
@@ -29,5 +30,5 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  return recipe
+  return withCategories(recipe)
 })

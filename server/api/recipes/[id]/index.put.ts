@@ -3,6 +3,7 @@ import * as z from 'zod'
 import { useDb } from '~~/server/db'
 import { filesTable, recipesCategoriesTable, recipesTable } from '~~/server/db/schema'
 import { requireAuth } from '~~/server/utils/auth'
+import { ownedCategoryIds } from '~~/server/utils/recipes'
 import { updateRecipeSchema } from '~~/shared/schemas/recipes'
 
 const paramsSchema = z.object({
@@ -69,15 +70,14 @@ export default defineEventHandler(async (event) => {
         eq(recipesTable.userId, user.id),
       ))
 
-    // Only rewrite the join table when the client actually sent categories.
-    if (categoryIds) {
-      await tx.delete(recipesCategoriesTable)
-        .where(eq(recipesCategoriesTable.recipeId, params.id))
+    await tx.delete(recipesCategoriesTable)
+      .where(eq(recipesCategoriesTable.recipeId, params.id))
 
-      if (categoryIds.length > 0) {
-        await tx.insert(recipesCategoriesTable)
-          .values(categoryIds.map(categoryId => ({ recipeId: params.id, categoryId })))
-      }
+    const ownedIds = await ownedCategoryIds(tx, user.id, categoryIds)
+
+    if (ownedIds.length > 0) {
+      await tx.insert(recipesCategoriesTable)
+        .values(ownedIds.map(categoryId => ({ recipeId: params.id, categoryId })))
     }
   })
 

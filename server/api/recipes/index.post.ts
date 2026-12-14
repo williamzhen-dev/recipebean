@@ -2,6 +2,7 @@ import { and, eq } from 'drizzle-orm'
 import { useDb } from '~~/server/db'
 import { filesTable, recipesCategoriesTable, recipesTable } from '~~/server/db/schema'
 import { requireAuth } from '~~/server/utils/auth'
+import { ownedCategoryIds } from '~~/server/utils/recipes'
 import { createRecipeSchema } from '~~/shared/schemas/recipes'
 
 export default defineEventHandler(async (event) => {
@@ -34,9 +35,11 @@ export default defineEventHandler(async (event) => {
       .values({ userId: user.id, ...recipeData })
       .returning()
 
-    if (categoryIds.length > 0) {
+    const ownedIds = await ownedCategoryIds(tx, user.id, categoryIds)
+
+    if (ownedIds.length > 0) {
       await tx.insert(recipesCategoriesTable)
-        .values(categoryIds.map(categoryId => ({ recipeId: recipe!.id, categoryId })))
+        .values(ownedIds.map(categoryId => ({ recipeId: recipe!.id, categoryId })))
     }
 
     return recipe!.id
