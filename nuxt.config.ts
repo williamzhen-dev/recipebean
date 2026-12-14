@@ -71,11 +71,12 @@ export default defineNuxtConfig({
   },
 
   typescript: {
-    // The recipe-import unit tests sit beside the module they cover, and the
+    // Unit tests live in test/ and beside the recipe-import module, and the
     // generated shared tsconfig is written with `types: []`, so `bun:test`
     // would be unresolved under `bun run tsc`. Run `bun run postinstall` after
     // editing this to regenerate .nuxt/tsconfig.shared.json.
     sharedTsConfig: {
+      include: ['../test/**/*'],
       compilerOptions: {
         types: ['bun'],
       },

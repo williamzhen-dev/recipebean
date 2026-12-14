@@ -26,10 +26,8 @@ export function withScaledIngredients(ingredients: RecipeIngredient[], factor: n
  * Maps a saved recipe onto the form's value shape. The nullable text columns
  * become empty strings because the form schema requires strings, and the
  * arrays are cloned so editing the form never mutates the fetched payload.
- * `categoryIds` is left off: there is no category picker, and omitting it tells
- * the update route to leave the existing join rows untouched.
  */
-export function toRecipeInput(recipe: SerializedRecipe): Omit<RecipeInput, 'categoryIds'> {
+export function toRecipeInput(recipe: SerializedRecipe): RecipeInput {
   return {
     name: recipe.name,
     imageFileId: recipe.imageFileId,
@@ -40,5 +38,6 @@ export function toRecipeInput(recipe: SerializedRecipe): Omit<RecipeInput, 'cate
     ingredients: structuredClone(toRaw(recipe.ingredients)),
     instructions: structuredClone(toRaw(recipe.instructions)),
     notes: recipe.notes ?? '',
+    categoryIds: recipe.categories.map(category => category.id),
   }
 }

@@ -24,7 +24,7 @@ const NAV_MENU: NavItem[] = [
   {
     title: 'Collections',
     icon: CookingPot,
-    url: '#',
+    url: '/dashboard/collections',
   },
   {
     title: 'Search',

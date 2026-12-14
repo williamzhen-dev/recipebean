@@ -1,44 +1,47 @@
 <script setup lang="ts">
-const CATEGORIES = [
-  {
-    title: 'Breakfast',
-    url: '#',
-    color: '#ffb347',
-  },
-  {
-    title: 'Dinner',
-    url: '#',
-    color: '#ff596d',
-  },
-  {
-    title: 'Baking',
-    url: '#',
-    color: '#c58bd6',
-  },
-  {
-    title: 'Vegetarian',
-    url: '#',
-    color: '#6ba368',
-  },
-]
+import { Plus } from '@lucide/vue'
+import { categoryHex } from '~~/shared/misc/category-colors'
+import CategoryDialog from '~/components/category/CategoryDialog.vue'
+
+const { data: categories } = useCategories()
+
+const creating = ref(false)
 </script>
 
 <template>
   <SidebarGroup class="group-data-[collapsible=icon]:hidden">
-    <SidebarGroupLabel class="uppercase text-muted-foreground font-bold tracking-[0.08em]">
-      Categories
-    </SidebarGroupLabel>
-    <SidebarGroupContent>
+    <div class="flex items-center justify-between">
+      <SidebarGroupLabel class="uppercase text-muted-foreground font-bold tracking-[0.08em]">
+        Categories
+      </SidebarGroupLabel>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-xs"
+        class="text-muted-foreground"
+        aria-label="Add category"
+        @click="creating = true"
+      >
+        <Plus class="size-4" />
+      </Button>
+    </div>
+    <SidebarGroupContent v-if="categories?.length">
       <SidebarMenu>
-        <SidebarMenuItem v-for="item in CATEGORIES" :key="item.title">
+        <SidebarMenuItem v-for="category in categories" :key="category.id">
           <SidebarMenuButton as-child>
-            <NuxtLink :to="item.url" class="text-muted-foreground font-semibold hover:bg-accent! hover:text-muted-foreground!">
-              <span class="h-2 w-2 rounded-full" :style="`background-color: ${item.color};`" />
-              {{ item.title }}
+            <!-- Blush rather than coral when current: the dot has to stay visible. -->
+            <NuxtLink
+              :to="`/dashboard/collections/${category.id}`"
+              class="text-muted-foreground font-semibold hover:bg-accent! hover:text-muted-foreground!"
+              active-class="bg-accent text-foreground! hover:text-foreground!"
+            >
+              <span class="size-2 shrink-0 rounded-full" :style="{ backgroundColor: categoryHex(category.color) }" />
+              <span class="truncate">{{ category.name }}</span>
             </NuxtLink>
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>
     </SidebarGroupContent>
+    <CategoryDialog v-model:open="creating" />
   </SidebarGroup>
 </template>

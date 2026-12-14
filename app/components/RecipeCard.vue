@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { SerializedRecipe } from '~~/shared/schemas/recipes'
 import { Clock, Heart, Image, Pencil, Utensils } from '@lucide/vue'
+import CategoryLabel from './category/CategoryLabel.vue'
 
 const props = defineProps<{
   recipe: SerializedRecipe
@@ -9,6 +10,11 @@ const props = defineProps<{
 const { mediaUrl } = useMediaUrl()
 
 const totalTime = computed(() => props.recipe.prepTime + props.recipe.cookTime)
+
+// The card is one fixed-height row of labels; the rest are only counted.
+const MAX_LABELS = 2
+const shownCategories = computed(() => props.recipe.categories.slice(0, MAX_LABELS))
+const hiddenCategories = computed(() => props.recipe.categories.slice(MAX_LABELS))
 
 const isFavorite = ref(props.recipe.isFavorite)
 
@@ -28,7 +34,7 @@ async function toggleFavorite() {
 </script>
 
 <template>
-  <div class="bg-white border w-full rounded-xl overflow-hidden h-70 flex flex-col">
+  <div class="bg-white border w-full rounded-xl overflow-hidden h-77 flex flex-col">
     <div class="relative flex items-center justify-center bg-muted h-40">
       <Button
         size="icon"
@@ -65,6 +71,13 @@ async function toggleFavorite() {
       <h3 class="font-serif text-lg line-clamp-2">
         {{ props.recipe.name }}
       </h3>
+      <div v-if="shownCategories.length > 0" class="mt-1.5 flex items-center gap-1.5">
+        <CategoryLabel v-for="category in shownCategories" :key="category.id" :category="category" />
+        <span v-if="hiddenCategories.length > 0" class="shrink-0 text-xs font-semibold text-muted-foreground">
+          <span aria-hidden="true">+{{ hiddenCategories.length }}</span>
+          <span class="sr-only">{{ hiddenCategories.map(category => category.name).join(', ') }}</span>
+        </span>
+      </div>
       <div class="mt-auto flex items-center gap-6 text-muted-foreground">
         <div class="text-sm flex items-center gap-1.5">
           <Clock :size="18" /> {{ totalTime }} min

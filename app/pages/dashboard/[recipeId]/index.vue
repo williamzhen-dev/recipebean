@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Heart, Image, Minus, Pencil, Plus } from '@lucide/vue'
 import { NumberFieldDecrement, NumberFieldIncrement, NumberFieldInput, NumberFieldRoot } from 'reka-ui'
+import CategoryLabel from '~/components/category/CategoryLabel.vue'
 import { cn } from '~/lib/utils'
 import { withInstructionSteps, withScaledIngredients } from '~/utils/recipes'
 
@@ -76,6 +77,16 @@ async function toggleFavorite() {
         <p v-if="data.description" class="mx-auto max-w-2xl text-muted-foreground text-lg text-center">
           {{ data.description }}
         </p>
+        <ul v-if="data.categories.length > 0" class="flex flex-wrap justify-center gap-2" aria-label="Categories">
+          <li v-for="category in data.categories" :key="category.id" class="min-w-0">
+            <NuxtLink
+              :to="`/dashboard/collections/${category.id}`"
+              class="flex rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              <CategoryLabel :category="category" class="px-3 py-1 text-sm transition-colors hover:bg-accent" />
+            </NuxtLink>
+          </li>
+        </ul>
         <div class="mx-auto max-w-md w-full">
           <div class="flex divide-x divide-border rounded-xl border bg-white p-1">
             <div class="flex flex-1 flex-col items-center justify-center py-2 px-3">

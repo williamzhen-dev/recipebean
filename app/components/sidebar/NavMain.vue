@@ -17,7 +17,7 @@ const NAV_MENU = [
   {
     title: 'Collections',
     icon: CookingPot,
-    url: '#',
+    url: '/dashboard/collections',
   },
   {
     title: 'Recently added',
