@@ -20,12 +20,8 @@ export async function requireAuth(event: H3Event) {
 }
 
 /**
- * The Clerk Backend API, for the things Clerk owns rather than we do — the
- * user's name, and the user record itself.
- *
  * `@clerk/nuxt` bundles its own copy of h3, so its `H3Event` is a distinct type
- * from ours and the call will not typecheck without a cast. The webhook route
- * casts `verifyWebhook` the same way; this keeps that one cast in one place.
+ * from ours and needs a cast.
  */
 export function useClerkApi(event: H3Event) {
   return clerkClient(event as Parameters<typeof clerkClient>[0])

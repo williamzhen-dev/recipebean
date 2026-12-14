@@ -1,8 +1,4 @@
-/**
- * Countdown that rate-limits a "Resend code" button on the auth pages. Call
- * `start()` after each successful send; `remaining` counts down to 0, at which
- * point the button can be used again.
- */
+/** Rate-limits a "Resend code" button. `remaining` is in seconds; 0 means ready. */
 export function useResendCooldown(seconds = 30) {
   const remaining = ref(0)
   let timer: ReturnType<typeof setInterval> | null = null

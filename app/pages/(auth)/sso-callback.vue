@@ -4,11 +4,7 @@ definePageMeta({ layout: false })
 const clerk = useClerk()
 const route = useRoute()
 
-/**
- * Clerk hands back whatever URL it resolved, which may be absolute. Reduce a
- * same-origin one to a path so `navigateTo` routes it inside the SPA, and leave
- * anything off-origin for a full external redirect.
- */
+/** Clerk may return an absolute URL; a same-origin one becomes a path, so it routes inside the SPA. */
 function resolveTarget(url: string) {
   const resolved = new URL(url, window.location.origin)
 
@@ -21,16 +17,12 @@ onMounted(async () => {
   try {
     await until(() => clerk.value).toBeTruthy()
 
-    // /login forwards its `?r=` here so a user bounced off a deep link lands
-    // back on it. Clerk still picks the URL — the force options only change
-    // what it resolves "done" to, leaving its own intermediate steps alone.
+    // /login forwards its `?r=` here.
     const afterAuth = safeRedirectPath(route.query.r)
 
-    // Clerk drives the final redirect itself, from inside `setActive`, so this
-    // hook sees only its intermediate steps — a first factor, or a sign-up that
-    // needs more details. Record those and move once `handleRedirectCallback`
-    // has resolved, rather than mid-flight: whatever Clerk already navigated to
-    // is then the route we are on, and this settles on the right one either way.
+    // Clerk does the final redirect itself, so the hook below sees only
+    // intermediate steps (a first factor, a sign-up that needs more details).
+    // Navigate after `handleRedirectCallback` resolves, never from inside it.
     let target = afterAuth
 
     await clerk.value!.handleRedirectCallback(

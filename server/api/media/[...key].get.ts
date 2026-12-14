@@ -6,17 +6,9 @@ const paramsSchema = z.object({
 })
 
 /**
- * Serves an R2 object.
- *
- * This is a local-development fallback. In production `mediaBaseUrl` points at
- * the bucket's custom domain, so images come straight from Cloudflare's edge
- * and this handler never runs.
- *
- * Deliberately unauthenticated, matching the bucket's public custom domain.
- * Keys are UUIDs and therefore not guessable. To make images private, drop the
- * custom domain, unset `mediaBaseUrl`, and add `requireAuth` plus an ownership
- * check here — no component changes, because everything resolves URLs through
- * `useMediaUrl`.
+ * Local-development fallback: in production images come from the bucket's custom
+ * domain. Deliberately unauthenticated, like that public domain; keys are
+ * unguessable UUIDs.
  */
 export default defineEventHandler(async (event) => {
   const bucket = useMediaBucket(event)

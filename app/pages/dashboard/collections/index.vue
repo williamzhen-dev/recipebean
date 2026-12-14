@@ -37,8 +37,7 @@ const creating = ref(false)
         </Button>
       </div>
       <ul v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        <!-- The link stretches over the card from inside it, so the menu can sit
-             beside it instead of nesting a button in an anchor. -->
+        <!-- A stretched link, so the menu button is not nested in an anchor. -->
         <li
           v-for="category in categories"
           :key="category.id"

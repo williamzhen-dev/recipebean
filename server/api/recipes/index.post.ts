@@ -12,9 +12,7 @@ export default defineEventHandler(async (event) => {
   const { categoryIds, ...recipeData } = await readValidatedBody(event, createRecipeSchema.parse)
 
   const recipeId = await db.transaction(async (tx) => {
-    // The banner was uploaded before this recipe existed, so it is still
-    // `pending`. Claim it here: scoping to the current user and to `pending`
-    // stops one recipe from stealing another's image.
+    // The user and `pending` conditions stop a recipe from taking another's image.
     if (recipeData.imageFileId) {
       const [file] = await tx
         .update(filesTable)

@@ -13,7 +13,6 @@ export const categoriesTable = pgTable('categories', {
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 }, table => [
-  // Lowercased so "Dinner" and "dinner" count as the same name.
   uniqueIndex('categories_user_id_lower_name_unique').on(table.userId, sql`lower(${table.name})`),
 ])
 

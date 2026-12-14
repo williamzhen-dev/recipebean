@@ -1,13 +1,9 @@
 import { MAX_JSON_LD_BLOCKS, NAMED_ENTITIES } from './constants'
 
-// A `script` element's content is raw text, and per the HTML spec it cannot
-// contain the literal `</script`. A non-greedy match therefore lands exactly on
-// the element boundary — this is not the usual "parsing HTML with a regex"
-// mistake, because nothing here is nested.
+// A regex is safe here: a `script` element cannot contain the literal `</script`.
 const JSON_LD_RE = /<script\s[^>]*?type\s*=\s*["']?application\/ld\+json[^>]*>([\s\S]*?)<\/script\s*>/gi
 
-// WordPress plugins and older CMSes wrap the JSON in comment or CDATA guards
-// that are left over from the XHTML era.
+// WordPress plugins and older CMSes wrap the JSON in comment or CDATA guards.
 const BLOCK_GUARDS = [
   /^\s*<!--/,
   /-->\s*$/,
@@ -17,8 +13,7 @@ const BLOCK_GUARDS = [
 
 const ENTITY_RE = /&(#\d{1,7}|#x[\da-f]{1,6}|[a-z][a-z\d]{1,31});/gi
 
-// Block-level markup carries the only sentence breaks in an instruction blob,
-// so it becomes a newline before the remaining tags are dropped.
+// Replaced with a newline, because these are often the only breaks between steps.
 const BLOCK_TAG_RE = /<\/?(?:br|p|div|li|ul|ol|h[1-6]|tr)\b[^>]*>/gi
 const VOID_CONTENT_RE = /<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi
 
@@ -43,9 +38,8 @@ export function findJsonLdBlocks(html: string): string[] {
 }
 
 /**
- * Decodes character references in one pass. One pass is the point: replacing
- * `&amp;` first and numeric references second would turn `&amp;#39;` — which
- * recipe plugins do emit — into an apostrophe the source never wrote.
+ * Must stay one pass: a second would turn `&amp;#39;`, which recipe plugins do
+ * emit, into an apostrophe the source never wrote.
  */
 export function decodeHtmlEntities(input: string): string {
   if (!input.includes('&'))
@@ -56,24 +50,20 @@ export function decodeHtmlEntities(input: string): string {
       const isHex = entity[1] === 'x' || entity[1] === 'X'
       const code = Number.parseInt(isHex ? entity.slice(2) : entity.slice(1), isHex ? 16 : 10)
 
-      // Surrogates and out-of-range values would throw in fromCodePoint, and a
-      // half-decoded string is worse than the literal source text.
+      // Out-of-range values throw in fromCodePoint, and a lone surrogate is not
+      // valid text.
       if (!Number.isFinite(code) || code <= 0 || code > 0x10FFFF || (code >= 0xD800 && code <= 0xDFFF))
         return match
 
       return String.fromCodePoint(code)
     }
 
-    // Matched case-insensitively so `&AMP;` is recognised, but only an exact
-    // key is substituted: `&Eacute;` and `&eacute;` are different characters.
+    // An exact key only: `&Eacute;` and `&eacute;` are different characters.
     return NAMED_ENTITIES[entity] ?? match
   })
 }
 
-/**
- * Reduces an HTML fragment to plain text, keeping paragraph breaks as newlines
- * so a caller can still split a multi-step blob into separate steps.
- */
+/** Keeps paragraph breaks as newlines, so a caller can split the text into steps. */
 export function stripHtml(input: string): string {
   return decodeHtmlEntities(
     input

@@ -63,8 +63,7 @@ function onCreated(category: CategorySummary) {
           <CommandInput placeholder="Search categories" />
           <CommandList>
             <CommandGroup v-if="categories?.length">
-              <!-- The model is written here, not by Command, so that it stays a
-                   plain string[] for the recipe form. -->
+              <!-- toggle() writes the model, not Command, so it stays a string[]. -->
               <CommandItem
                 v-for="category in categories"
                 :key="category.id"

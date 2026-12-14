@@ -1,11 +1,8 @@
 import type { Ingredient } from '../ingredient-parser'
 
 /**
- * The row shapes are declared here rather than imported from
- * `shared/schemas/recipes.ts` so this module depends on nothing but its sibling
- * parser. They are structurally identical to `RecipeIngredient` and
- * `RecipeInstruction`, so the route assigns the result straight into the form's
- * value without a cast.
+ * Declared here so this module depends only on its sibling parser. Keep the row
+ * shapes in sync with `shared/schemas/recipes.ts`.
  */
 export interface ImportedHeader {
   type: 'header'
@@ -28,6 +25,6 @@ export interface ImportedRecipe {
   ingredients: (ImportedHeader | ImportedIngredient)[]
   instructions: (ImportedHeader | ImportedInstruction)[]
   notes: string
-  /** Absolute URL of the source page's lead photo, for the route to store. */
+  /** Absolute URL of the source page's lead photo. */
   imageUrl: string | null
 }

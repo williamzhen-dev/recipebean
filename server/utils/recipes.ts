@@ -5,7 +5,6 @@ import { categoriesTable } from '~~/server/db/schema'
 
 type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0]
 
-/** Relational-query `with` shared by the recipe GET routes. */
 export const recipeRelations = {
   image: true,
   recipesCategories: {
@@ -29,10 +28,8 @@ export function withCategories<T extends { recipesCategories: { category: Catego
 }
 
 /**
- * Narrows ids from a request body to categories the user owns, so a recipe can
- * never be filed under someone else's. Ids that do not match are dropped rather
- * than rejected: the usual cause is a category deleted in another tab, and that
- * should not stop the recipe from saving.
+ * Narrows ids to categories the user owns. Others are dropped, not rejected, so
+ * a category deleted in another tab does not stop the recipe from saving.
  */
 export async function ownedCategoryIds(tx: Transaction, userId: string, ids: string[]) {
   if (ids.length === 0)

@@ -1,6 +1,5 @@
 import * as z from 'zod'
-// Relative, not `~~/`: the unit tests run under plain Bun, which does not know
-// the Nuxt aliases.
+// Relative because the tests run under plain Bun, which has no Nuxt aliases.
 import { CATEGORY_COLOR_IDS } from '../misc/category-colors'
 
 export const CATEGORY_NAME_MAX = 40

@@ -76,9 +76,8 @@ async function onGoogle() {
       redirectUrlComplete: '/dashboard',
     })
 
-    // `loading` deliberately stays set. This resolves once the redirect is
-    // under way, not once the browser has left, so clearing it here flashes the
-    // form back to enabled for a frame before the page goes.
+    // `loading` stays set: this resolves before the browser leaves, so clearing
+    // it would flash the form back to enabled.
   }
   catch (err: any) {
     errorMessage.value

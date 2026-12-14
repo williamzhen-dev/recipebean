@@ -4,13 +4,10 @@ export interface ProcessedImage {
   height: number
 }
 
-// Long edge of the stored image. A recipe banner renders at 400px wide on the
-// form and full-bleed on the detail page, so 1600 covers 2x displays with room
-// to spare.
+// Long edge in px. Enough for the full-bleed banner on 2x displays.
 const MAX_EDGE = 1600
 
-// Rejected before decoding. A 12MP phone photo is roughly 4MB, so this only
-// stops pathological input.
+// A 12MP phone photo is roughly 4MB, so this only stops pathological input.
 const MAX_INPUT_BYTES = 15 * 1024 * 1024
 
 const QUALITY = 0.82
@@ -21,13 +18,7 @@ function toBlob(canvas: HTMLCanvasElement, type: string): Promise<Blob | null> {
   return new Promise(resolve => canvas.toBlob(resolve, type, QUALITY))
 }
 
-/**
- * Downscales and re-encodes an image in the browser.
- *
- * Resizing has to happen client-side: `sharp` is a native module and cannot run
- * on Cloudflare Workers. Doing it here also cuts the upload by roughly 10x and
- * yields the dimensions for free.
- */
+/** Runs in the browser because `sharp` is a native module and cannot run on Workers. */
 export async function processImage(file: File): Promise<ProcessedImage> {
   if (!file.type.startsWith('image/'))
     throw new ImageProcessingError('That file is not an image.')
@@ -44,7 +35,7 @@ export async function processImage(file: File): Promise<ProcessedImage> {
   }
 
   try {
-    // Never upscale: a small source stays at its original size.
+    // Never upscale.
     const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height))
     const width = Math.max(1, Math.round(bitmap.width * scale))
     const height = Math.max(1, Math.round(bitmap.height * scale))
@@ -59,8 +50,7 @@ export async function processImage(file: File): Promise<ProcessedImage> {
 
     context.drawImage(bitmap, 0, 0, width, height)
 
-    // Safari only gained canvas WebP encoding in 16; older versions return null
-    // rather than throwing, so fall back to JPEG.
+    // Safari before 16 cannot encode WebP and returns null.
     const blob = await toBlob(canvas, 'image/webp') ?? await toBlob(canvas, 'image/jpeg')
     if (!blob)
       throw new ImageProcessingError('That image could not be encoded.')

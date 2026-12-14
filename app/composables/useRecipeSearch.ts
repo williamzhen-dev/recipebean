@@ -1,8 +1,4 @@
-/**
- * Shared state for the global recipe search command palette.
- * A single dialog is mounted in the dashboard layout; every entry point
- * (sidebar input, collapsed rail icon, mobile nav, Cmd/Ctrl+K) toggles it here.
- */
+/** Open state of the one recipe search dialog, mounted in the dashboard layout. */
 export function useRecipeSearch() {
   const open = useState('recipe-search-open', () => false)
 

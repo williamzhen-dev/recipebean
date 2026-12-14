@@ -5,12 +5,8 @@ import { findJsonLdBlocks } from './html'
 import { findRecipeNode, parseJsonLdBlocks } from './json-ld'
 
 /**
- * Reads a page's schema.org Recipe into the shape the recipe form holds.
- *
- * Returns null when the page carries no recipe worth importing. That includes
- * a page with a Recipe node that has neither ingredients nor instructions:
- * category and index pages publish stub nodes carrying only a name and a
- * photo, and seeding the form from one of those looks like a bug to the cook.
+ * Returns null also for a Recipe node with no ingredients and no instructions:
+ * category and index pages publish stubs with only a name and a photo.
  */
 export function extractRecipe(html: string, sourceUrl: string): ImportedRecipe | null {
   const node = findRecipeNode(parseJsonLdBlocks(findJsonLdBlocks(html)))
@@ -24,8 +20,7 @@ export function extractRecipe(html: string, sourceUrl: string): ImportedRecipe |
 
   const prepTime = parseDurationMinutes(node.prepTime) ?? 0
   const totalTime = parseDurationMinutes(node.totalTime)
-  // Many sites publish prep and total but no cook time. The rest of the clock
-  // is the cooking, and showing it beats showing a zero.
+  // Many sites publish prep and total but no cook time.
   const cookTime = parseDurationMinutes(node.cookTime)
     ?? (totalTime === null ? 0 : Math.max(0, totalTime - prepTime))
 
@@ -37,8 +32,7 @@ export function extractRecipe(html: string, sourceUrl: string): ImportedRecipe |
     servings: parseServings(node.recipeYield),
     ingredients,
     instructions,
-    // The recipes table has no source column, so the attribution rides along in
-    // the notes the cook can see and edit.
+    // The recipes table has no source column.
     notes: `Imported from ${sourceUrl}`,
     imageUrl: pickImageUrl(node.image, sourceUrl),
   }

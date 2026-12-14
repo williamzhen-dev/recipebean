@@ -8,7 +8,6 @@ function matchQuantity(input: string): {
 } | null {
   input = input.trimStart()
 
-  // mixed fraction
   const mixedFractionMatch = input.match(/^(\d+(?:\.\d+)?)\s+(\d+)\/(\d+)/)
   if (mixedFractionMatch) {
     const whole = Number(mixedFractionMatch[1])
@@ -22,7 +21,6 @@ function matchQuantity(input: string): {
     }
   }
 
-  // simple fraction
   const fractionMatch = input.match(/^(\d+)\/(\d+)/)
   if (fractionMatch) {
     const numerator = Number(fractionMatch[1])
@@ -35,7 +33,6 @@ function matchQuantity(input: string): {
     }
   }
 
-  // real number
   const numberMatch = input.match(/^\d+(?:\.\d+)?/)
   if (numberMatch) {
     return {
@@ -44,7 +41,6 @@ function matchQuantity(input: string): {
     }
   }
 
-  // number words
   const numberWordMatch = input.match(/^[a-z]+/i)
   if (numberWordMatch) {
     const word = numberWordMatch[0].toLowerCase()
@@ -127,12 +123,8 @@ function removeLeadingOf(input: string): string {
 }
 
 /**
- * Splits out parenthesised asides, counting depth as it goes.
- *
- * Depth matters because a flat `\\([^)]*\\)` stops at the first closing bracket
- * and leaves a stray one behind. Nobody types "(from 2 containers, Good Culture
- * (or ricotta))" by hand, but recipe sites publish it, so an imported line hits
- * this where a typed one never did.
+ * Counts depth because recipe sites publish nested brackets, e.g. "(from 2
+ * containers, Good Culture (or ricotta))", which a flat regex would cut short.
  */
 function extractParenComments(input: string): { rest: string, comments: string[] } {
   const comments: string[] = []
@@ -173,8 +165,7 @@ function extractParenComments(input: string): { rest: string, comments: string[]
     }
   }
 
-  // An unclosed bracket is a typo, not an aside. Put the text back in the
-  // product rather than swallowing the rest of the line into a comment.
+  // An unclosed bracket is a typo, not an aside, so the text stays in the product.
   if (depth > 0) {
     rest += `(${buffer}`
   }

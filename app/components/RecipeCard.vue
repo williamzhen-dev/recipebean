@@ -11,7 +11,7 @@ const { mediaUrl } = useMediaUrl()
 
 const totalTime = computed(() => props.recipe.prepTime + props.recipe.cookTime)
 
-// The card is one fixed-height row of labels; the rest are only counted.
+// The fixed-height card has room for one row of labels.
 const MAX_LABELS = 2
 const shownCategories = computed(() => props.recipe.categories.slice(0, MAX_LABELS))
 const hiddenCategories = computed(() => props.recipe.categories.slice(MAX_LABELS))
@@ -46,8 +46,7 @@ async function toggleFavorite() {
       >
         <Heart :size="18" />
       </Button>
-      <!-- The card sits inside a NuxtLink, so this cannot be a link of its own.
-           Stop the click the same way the favourite button does. -->
+      <!-- The card is inside a NuxtLink, so this cannot be a link of its own. -->
       <Button
         size="icon"
         variant="secondary"

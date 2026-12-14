@@ -11,8 +11,7 @@ export const recipesTable = pgTable('recipes', {
     onDelete: 'cascade',
   }).notNull(),
   name: text().notNull(),
-  // Banner image. `set null` rather than cascade: losing the file should blank
-  // the banner, never delete the recipe.
+  // Not cascade: losing the file must never delete the recipe.
   imageFileId: uuid().references(() => filesTable.id, {
     onDelete: 'set null',
   }),

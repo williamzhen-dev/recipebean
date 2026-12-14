@@ -5,10 +5,8 @@ export default defineNuxtConfig({
   ssr: true,
 
   routeRules: {
-    // Public marketing page → static HTML at build time, edge-cached, real SEO.
     '/': { prerender: true },
-    // Everything behind auth → client-only SPA; per-user data never renders on
-    // the server and these pages have no SEO value.
+    // Client-only: per-user data, with no SEO value.
     '/dashboard/**': { ssr: false },
     '/login': { ssr: false },
     '/forgot-password': { ssr: false },
@@ -62,19 +60,15 @@ export default defineNuxtConfig({
       clerk: {
         publishableKey: '',
       },
-      // Origin that serves R2 objects. Blank locally, so images fall back to
-      // the /api/media/<key> worker route reading Miniflare's on-disk R2. In
-      // production this is the bucket's custom domain, so images come straight
-      // from the edge and never invoke the worker.
+      // Origin that serves R2 objects. Blank means the /api/media route, for
+      // local development.
       mediaBaseUrl: '',
     },
   },
 
   typescript: {
-    // Unit tests live in test/ and beside the recipe-import module, and the
-    // generated shared tsconfig is written with `types: []`, so `bun:test`
-    // would be unresolved under `bun run tsc`. Run `bun run postinstall` after
-    // editing this to regenerate .nuxt/tsconfig.shared.json.
+    // Nuxt generates the shared tsconfig with `types: []`, so `bun:test` would
+    // not resolve in the unit tests. Run `bun run postinstall` after an edit.
     sharedTsConfig: {
       include: ['../test/**/*'],
       compilerOptions: {
@@ -88,11 +82,9 @@ export default defineNuxtConfig({
 
     typescript: {
       tsConfig: {
-        // `wrangler types` writes the binding globals (R2Bucket, Hyperdrive, …)
-        // to worker-configuration.d.ts at the repo root. Nuxt's app and shared
-        // tsconfigs pick root `*.d.ts` up automatically, but the server one
-        // includes only server/**/*, so server code needs this added by hand.
-        // Regenerate with `bun run cf-typegen` after editing wrangler.jsonc.
+        // Binding types. Unlike the app and shared tsconfigs, the server one does
+        // not include root `*.d.ts` files. Run `bun run cf-typegen` after editing
+        // wrangler.jsonc.
         include: ['../worker-configuration.d.ts'],
       },
     },

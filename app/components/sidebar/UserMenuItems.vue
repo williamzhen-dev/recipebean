@@ -3,17 +3,15 @@ import type { CurrentUser } from '~/composables/useCurrentUser'
 import { BadgeCheck, LogOut } from '@lucide/vue'
 import UserAvatar from './UserAvatar.vue'
 
-// The body of the user dropdown, shared by the sidebar footer (desktop) and
-// the top bar avatar (mobile). Each caller supplies its own
-// DropdownMenuContent, since they anchor to different sides.
+// Each caller supplies its own DropdownMenuContent, since they anchor to
+// different sides.
 const props = defineProps<{
   user: CurrentUser
 }>()
 
 const clerk = useClerk()
 
-// On mobile the menu is tapped, not clicked, so each row grows to a 44px touch
-// target. Desktop keeps the compact sidebar sizing.
+// 44px touch targets on mobile.
 const itemClass = 'max-md:min-h-11 max-md:gap-3 max-md:px-3 max-md:text-base max-md:[&_svg:not([class*=size-])]:size-5'
 
 const fullName = computed(() =>

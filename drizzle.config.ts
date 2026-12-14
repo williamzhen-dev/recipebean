@@ -7,9 +7,8 @@ export default defineConfig({
   schema: './server/db/schema/*',
   out: './drizzle',
   dbCredentials: {
-    // Drizzle Kit connects directly to Postgres (never through Hyperdrive).
-    // Point DATABASE_MIGRATIONS_URL at your local DB for local migrations, or
-    // at the direct Neon URL (with sslmode=require) to migrate production.
+    // Never a Hyperdrive URL: the local DB, or the direct Neon URL (with
+    // sslmode=require) to migrate production.
     url: process.env.DATABASE_MIGRATIONS_URL!,
   },
 })

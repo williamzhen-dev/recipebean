@@ -6,7 +6,6 @@ import MobileTopBar from '~/components/sidebar/MobileTopBar.vue'
 
 const { toggleSearch } = useRecipeSearch()
 
-// Cmd/Ctrl+K opens the recipe search from anywhere (Cmd/Ctrl+B is taken by the sidebar).
 onKeyStroke('k', (e) => {
   if (e.metaKey || e.ctrlKey) {
     e.preventDefault()

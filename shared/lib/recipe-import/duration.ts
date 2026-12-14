@@ -1,13 +1,10 @@
 import { MAX_MINUTES } from './constants'
 
-// ISO-8601, as schema.org specifies: "PT15M", "PT1H30M", "P1DT2H".
-// The `M` before `T` is months. It is captured only so the pattern still
-// matches, and then ignored — no recipe takes months, so reading it as minutes
-// would turn a publisher's typo into a nonsense cook time.
+// ISO-8601: "PT15M", "PT1H30M", "P1DT2H". The `M` before `T` is months, which
+// must match but is ignored.
 const ISO_DURATION_RE = /^P(?:\d+(?:\.\d+)?Y)?(?:\d+(?:\.\d+)?M)?(?:(\d+(?:\.\d+)?)W)?(?:(\d+(?:\.\d+)?)D)?(?:T(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?)?$/i
 
-// The plain-language strings sites emit when their plugin does not enforce
-// ISO: "1 hr 30 min", "90 minutes", "45".
+// Some sites do not use ISO: "1 hr 30 min", "90 minutes".
 const HOURS_RE = /(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hour|hours)\b/i
 const MINUTES_RE = /(\d+(?:\.\d+)?)\s*(?:m|min|mins|minute|minutes)\b/i
 
@@ -27,11 +24,7 @@ function clamp(minutes: number): number | null {
   return Math.min(Math.round(minutes), MAX_MINUTES)
 }
 
-/**
- * Reads a schema.org duration as whole minutes. Returns null when the value
- * carries no usable duration, so a caller can tell "zero minutes" apart from
- * "not published".
- */
+/** Whole minutes. Null means "not published", which is different from 0. */
 export function parseDurationMinutes(value: unknown): number | null {
   if (typeof value === 'number')
     return clamp(value)
@@ -64,7 +57,7 @@ export function parseDurationMinutes(value: unknown): number | null {
   if (hours || minutes)
     return clamp(toNumber(hours?.[1]) * 60 + toNumber(minutes?.[1]))
 
-  // A bare number is minutes, which is how sites that skip ISO write it.
+  // A bare number is minutes.
   if (/^\d+(?:\.\d+)?$/.test(input))
     return clamp(Number.parseFloat(input))
 

@@ -10,11 +10,7 @@ import {
 import { stripHtml } from './html'
 import { asArray, hasType, isNode } from './json-ld'
 
-/**
- * Flattens any of the shapes schema.org allows for a text field into plain
- * text. Every string in this module funnels through here, so tag stripping and
- * entity decoding happen in exactly one place.
- */
+/** Every string in this module must go through here: it strips tags and decodes entities. */
 export function toPlainText(value: unknown): string {
   if (typeof value === 'string')
     return stripHtml(value).slice(0, MAX_FIELD_CHARS)
@@ -39,10 +35,8 @@ export function toPlainText(value: unknown): string {
 }
 
 /**
- * `recipeYield` is the least disciplined field in the vocabulary: a number, a
- * string, "8 servings", "Makes 4-6", or an array holding several of those.
- * Take the first integer found, because a range's lower bound is the safer
- * default when the cook is about to scale it anyway.
+ * `recipeYield` can be a number, "8 servings", "Makes 4-6", or an array of those.
+ * The first integer wins, so a range gives its lower bound.
  */
 export function parseServings(value: unknown): number {
   for (const entry of asArray(value)) {
@@ -59,9 +53,7 @@ export function parseServings(value: unknown): number {
   return MIN_SERVINGS
 }
 
-// schema.org has no concept of an ingredient group, so sites smuggle groups
-// into the flat list as a heading line. This app has a first-class header row,
-// so recognise the shape: a trailing colon and no digits anywhere.
+// schema.org has no ingredient groups, so sites put headings in the flat list.
 function isIngredientHeading(text: string): boolean {
   return text.endsWith(':') && !/\d/.test(text)
 }
@@ -89,8 +81,7 @@ export function toIngredientRows(value: unknown): (ImportedHeader | ImportedIngr
 }
 
 function pushSteps(text: string, rows: (ImportedHeader | ImportedInstruction)[]): void {
-  // `stripHtml` keeps block-level breaks as newlines, so a single blob of
-  // markup still splits into the steps its author wrote.
+  // `stripHtml` keeps block-level breaks as newlines.
   for (const line of text.split('\n')) {
     if (rows.length >= MAX_INSTRUCTIONS)
       return
@@ -102,9 +93,8 @@ function pushSteps(text: string, rows: (ImportedHeader | ImportedInstruction)[])
 }
 
 /**
- * Walks `recipeInstructions`, which may be one string, an array of strings, an
- * array of HowToStep, or HowToSection groups holding those. A HowToSection maps
- * straight onto this app's header row, so grouped recipes keep their structure.
+ * `recipeInstructions` can be a string, an array of strings, an array of
+ * HowToStep, or HowToSection groups of those. A HowToSection becomes a header row.
  */
 export function toInstructionRows(value: unknown, depth = 0): (ImportedHeader | ImportedInstruction)[] {
   const rows: (ImportedHeader | ImportedInstruction)[] = []
@@ -138,8 +128,7 @@ export function toInstructionRows(value: unknown, depth = 0): (ImportedHeader | 
       continue
     }
 
-    // `name` on a HowToStep is usually a truncated copy of `text`, so prefer
-    // `text` and fall back only when it is missing.
+    // `name` on a HowToStep is usually a truncated copy of `text`.
     pushSteps(toPlainText(entry.text) || toPlainText(entry.name), rows)
   }
 
@@ -147,8 +136,8 @@ export function toInstructionRows(value: unknown, depth = 0): (ImportedHeader | 
 }
 
 /**
- * Picks the lead photo. `image` may be a URL, an ImageObject, or an array of
- * either — publishers list crops of the same shot, largest first.
+ * `image` can be a URL, an ImageObject, or an array of either. The first one
+ * wins, because publishers list the largest crop first.
  */
 export function pickImageUrl(value: unknown, baseUrl: string): string | null {
   for (const entry of asArray(value)) {
@@ -167,7 +156,7 @@ export function pickImageUrl(value: unknown, baseUrl: string): string | null {
         return resolved.toString()
     }
     catch {
-      // Not a URL. Try the next entry.
+      // Try the next entry.
     }
   }
 

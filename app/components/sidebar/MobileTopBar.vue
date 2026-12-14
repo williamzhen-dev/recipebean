@@ -2,8 +2,7 @@
 import UserAvatar from './UserAvatar.vue'
 import UserMenuItems from './UserMenuItems.vue'
 
-// On mobile the sidebar is never shown, so its footer menu is out of reach.
-// This bar carries the logo and an avatar that opens the same menu.
+// Replaces the sidebar's footer menu, which is never shown on mobile.
 const currentUser = useCurrentUser()
 </script>
 

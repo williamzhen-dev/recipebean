@@ -8,15 +8,13 @@ interface CookingProgress {
   savedAt: number
 }
 
-/** Progress untouched for this long belongs to an earlier cook, not this one. */
+/** Older progress belongs to an earlier cook. */
 const STALE_AFTER_MS = 12 * 60 * 60 * 1000
 
 /**
- * Keeps the servings stepper and the ticked ingredients for one recipe in
- * localStorage. Mobile browsers unload a background tab while the phone
- * sleeps, so state held only in memory is gone when the cook wakes it again.
- * Saved progress is dropped once it goes stale, or when the recipe has been
- * edited since, because the ticks are keyed by ingredient position.
+ * Keeps the servings and the ticked ingredients for one recipe in localStorage,
+ * because mobile browsers unload a background tab while the phone sleeps.
+ * An edit to the recipe drops the saved progress: ticks are keyed by position.
  */
 export function useCookingProgress(
   recipeId: string,

@@ -14,9 +14,9 @@ const props = defineProps<{
   title: string
   submitLabel: string
   cancelTo: string
-  /** Seeds the form. Omitted fields fall back to the blank-recipe defaults. */
+  /** Omitted fields fall back to the blank-recipe defaults. */
   initialValue?: Partial<RecipeInput>
-  /** Banner already saved on the recipe, shown until the cook picks a new one. */
+  /** Banner already saved on the recipe. */
   initialImageUrl?: string | null
   submitting?: boolean
   errorMessage?: string | null
@@ -44,8 +44,7 @@ const { r$ } = useRegleSchema({
   autoDirty: false,
 })
 
-// Read by the create page, which remounts this form on import and has to carry
-// the picked categories across.
+// The create page remounts this form on import and carries these across.
 defineExpose({
   categoryIds: computed(() => [...r$.$value.categoryIds]),
 })
@@ -53,29 +52,22 @@ defineExpose({
 const currentIngredient = ref('')
 const currentInstruction = ref('')
 
-// Ingredients header editor
 const addingIngredientHeader = ref(false)
 const ingredientHeaderTitle = ref('')
 const ingredientHeaderInput = useTemplateRef<HTMLInputElement>('ingredientHeaderInput')
 
-// Instructions header editor
 const addingInstructionHeader = ref(false)
 const instructionHeaderTitle = ref('')
 const instructionHeaderInput = useTemplateRef<HTMLInputElement>('instructionHeaderInput')
 
-// Inline row editors. At most one row per list is open, `null` meaning none.
-// The index is into the value array, so anything that shifts indices (delete,
-// drag) closes the editor first.
+// Indices into the value array, so anything that shifts them (delete, drag) must
+// close the editor first.
 const editingIngredientIndex = ref<number | null>(null)
 const editingIngredientText = ref('')
 const editingInstructionIndex = ref<number | null>(null)
 const editingInstructionText = ref('')
 
-/**
- * Template ref for the open row editor. Vue calls this once on mount, so the
- * field takes focus without a `nextTick` dance; the guard keeps a stray call
- * from stealing the caret back mid-typing.
- */
+/** Template ref for the open row editor. The guard keeps a repeat call from moving the caret mid-typing. */
 function focusEditor(el: unknown) {
   if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement))
     return
@@ -102,7 +94,6 @@ function deleteIngredient(index: number) {
   r$.$value.ingredients.splice(index, 1)
 }
 
-/** Seeds the editor with the text the row shows, so editing is WYSIWYG. */
 function startEditIngredient(index: number) {
   const ingredient = r$.$value.ingredients[index]
 
@@ -253,10 +244,8 @@ async function onSubmit() {
 
 <template>
   <div>
-    <!-- Below sm there is no room for four labelled buttons beside the title, so
-         Cancel becomes an X before the title, header-actions are expected to
-         show only their icon (see the pages' sr-only labels), and Save drops
-         its noun. -->
+    <!-- Below sm there is no room for four labelled buttons, so header-actions
+         content must show only its icon there. -->
     <header class="flex items-center bg-white border-b h-16 sm:h-20">
       <div class="container flex items-center justify-between gap-2 sm:gap-3">
         <div class="flex min-w-0 items-center gap-1">

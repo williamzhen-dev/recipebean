@@ -4,8 +4,7 @@ import { extractRecipe } from './extract'
 
 const SOURCE = 'https://example.com/recipes/lasagna'
 
-// A trimmed capture of the Skinnytaste lasagna page: the JSON-LD block only,
-// which is the part under test.
+// A capture of a real page, trimmed to its JSON-LD block.
 const FIXTURE_HTML = await Bun.file(new URL('./fixtures/skinnytaste-lasagna.html', import.meta.url)).text()
 
 function page(jsonLd: unknown): string {
@@ -19,8 +18,6 @@ describe('extractRecipe', () => {
   })
 
   it('returns null for the stub recipe nodes on index pages', () => {
-    // A category page publishes a Recipe with a name and a photo and nothing
-    // else. Seeding the form from one of those looks like a bug to the cook.
     expect(extractRecipe(page({ '@type': 'Recipe', 'name': 'Lasagna', 'image': 'a.jpg' }), SOURCE)).toBeNull()
   })
 
@@ -103,7 +100,6 @@ describe('extractRecipe against a real page', () => {
 
   it('keeps a nested aside in one piece', () => {
     // "(from 1 1/2 16-ounce containers, Good Culture (or use ricotta cheese))".
-    // Blogs write nested brackets; a cook typing by hand does not.
     const cottage = recipe!.ingredients.find(
       row => row.type === 'ingredient' && row.product.includes('cottage cheese'),
     )

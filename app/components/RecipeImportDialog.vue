@@ -3,7 +3,7 @@ import type { ImportedRecipeResponse } from '~~/shared/schemas/recipes'
 import { Link2, Loader2 } from '@lucide/vue'
 
 const props = defineProps<{
-  /** Warns that importing replaces work already in the form. */
+  /** Shows a warning that importing replaces the form's content. */
   formHasContent?: boolean
 }>()
 
@@ -17,8 +17,7 @@ const url = ref('')
 const importing = ref(false)
 const error = ref<string | null>(null)
 
-// The server names the failure; the wording lives here so the route file holds
-// no user-facing English. Anything unrecognised falls back to the generic line.
+// Keyed by the `reason` that POST /api/import/recipe sends.
 const MESSAGES: Record<string, string> = {
   'bad-url': 'That does not look like a recipe link.',
   'blocked': 'That site refused the import. You can still add the recipe by hand.',
@@ -59,8 +58,7 @@ async function submit() {
   }
 }
 
-// Reopening after a failure should start clean, but keep the typed URL so a
-// cook can fix a typo instead of pasting again.
+// The typed URL is kept on purpose, so a typo can be fixed.
 watch(open, (isOpen) => {
   if (isOpen)
     error.value = null

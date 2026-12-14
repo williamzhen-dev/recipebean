@@ -1,6 +1,5 @@
-// The database stores the `id` rather than the hex, so a shade can be retuned
-// here without touching any rows. Rows older than this palette hold a raw hex;
-// the helpers below accept both.
+// Rows store the `id`, so a hex can change here without a data migration. Rows
+// older than this palette hold a raw hex, so the helpers below accept both.
 export const CATEGORY_COLORS = [
   { id: 'cranberry', label: 'Cranberry', hex: '#b8324a' },
   { id: 'coral', label: 'Coral', hex: '#ff596d' },
@@ -26,12 +25,10 @@ export const CATEGORY_COLOR_IDS = CATEGORY_COLORS.map(color => color.id) as [Cat
 
 const FALLBACK_HEX = '#8c857d'
 
-/** The palette entry a stored color stands for, matched by id or by hex. */
 export function findCategoryColor(stored: string) {
   return CATEGORY_COLORS.find(color => color.id === stored || color.hex === stored.toLowerCase())
 }
 
-/** Hex to paint a stored color with. Anything unrecognisable reads as gray. */
 export function categoryHex(stored: string): string {
   return findCategoryColor(stored)?.hex
     ?? (/^#[0-9a-f]{6}$/i.test(stored) ? stored : FALLBACK_HEX)

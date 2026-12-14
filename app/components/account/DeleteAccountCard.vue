@@ -5,8 +5,6 @@ const props = defineProps<{
   recipeCount: number
 }>()
 
-// Long enough that it cannot be typed by accident, short enough to be typed
-// once without resentment.
 const CONFIRMATION = 'delete'
 
 const clerk = useClerk()
@@ -47,9 +45,8 @@ async function onDelete() {
     return
   }
 
-  // The Clerk user is already gone, so this is only clearing the local session.
-  // It can reject on a session Clerk no longer knows about; either way the
-  // browser has to end up off the dashboard, hence the fallback.
+  // The Clerk user is already gone, so this can reject. The browser must leave
+  // the dashboard either way.
   try {
     await clerk.value?.signOut({ redirectUrl: '/' })
   }

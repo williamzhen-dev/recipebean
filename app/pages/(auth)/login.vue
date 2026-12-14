@@ -27,9 +27,8 @@ const { r$: code$ } = useRegleSchema({
   code: z.string().length(6, { error: 'Enter all 6 digits' }),
 }))
 
-// A password sign-in from a browser Clerk has not seen before (client trust),
-// or from an account with email as its second factor, stops short of
-// `complete` and asks for a code mailed to the account. `verify` is that step.
+// `verify` is for a browser Clerk has not seen before, or an account with email
+// as its second factor: Clerk then asks for a mailed code.
 const step = ref<'credentials' | 'verify'>('credentials')
 const sentTo = ref('')
 
@@ -187,9 +186,8 @@ async function onGoogle() {
   loading.value = true
 
   try {
-    // The `?r=` destination has to survive the round trip to Google, and the
-    // callback URL is the one thing Clerk sends the user back to verbatim — so
-    // it rides along there rather than in `redirectUrlComplete` alone.
+    // The callback URL is the only thing Clerk returns to verbatim, so `?r=` must
+    // be in it to survive the round trip to Google.
     const target = redirectUrl()
 
     await signIn.value.authenticateWithRedirect({
@@ -198,9 +196,8 @@ async function onGoogle() {
       redirectUrlComplete: target,
     })
 
-    // `loading` deliberately stays set. This resolves once the redirect is
-    // under way, not once the browser has left, so clearing it here flashes the
-    // form back to enabled for a frame before the page goes.
+    // `loading` stays set: this resolves before the browser leaves, so clearing
+    // it would flash the form back to enabled.
   }
   catch (err: any) {
     errorMessage.value = err?.errors?.[0]?.longMessage

@@ -10,10 +10,7 @@ export function withInstructionSteps(instructions: RecipeInstruction[]) {
   )
 }
 
-/**
- * Scales every ingredient quantity by `factor` and renders it for display.
- * Headers carry no text of their own — read `ingredient.title` for those.
- */
+/** Headers get no text here — read `ingredient.title` for those. */
 export function withScaledIngredients(ingredients: RecipeIngredient[], factor: number) {
   return ingredients.map((ingredient, index) =>
     ingredient.type === 'header'
@@ -22,11 +19,7 @@ export function withScaledIngredients(ingredients: RecipeIngredient[], factor: n
   )
 }
 
-/**
- * Maps a saved recipe onto the form's value shape. The nullable text columns
- * become empty strings because the form schema requires strings, and the
- * arrays are cloned so editing the form never mutates the fetched payload.
- */
+/** Arrays are cloned so that editing the form never mutates the fetched recipe. */
 export function toRecipeInput(recipe: SerializedRecipe): RecipeInput {
   return {
     name: recipe.name,

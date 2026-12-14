@@ -6,12 +6,10 @@ import { useRegleSchema } from '@regle/schemas'
 import { CATEGORY_COLORS, findCategoryColor } from '~~/shared/misc/category-colors'
 import { saveCategorySchema } from '~~/shared/schemas/categories'
 
-// Seeded once at setup, like RecipeForm. CategoryDialog mounts this each time
-// it opens, so every visit starts clean.
+// Seeded once at setup, so CategoryDialog must mount this on every open.
 const props = defineProps<{
-  /** The category being edited. Left out when adding one. */
+  /** Absent when adding. */
   category?: CategorySummary
-  /** Seeds the name when adding, e.g. what was typed into the picker. */
   initialName?: string
 }>()
 
@@ -19,8 +17,8 @@ const emit = defineEmits<{
   saved: [category: CategorySummary]
 }>()
 
-// An older category can hold a hex that is not in the palette. Leave the color
-// unpicked then, so a rename asks for one instead of quietly changing it.
+// Older rows can hold a hex outside the palette. The color stays unpicked then,
+// so a rename never changes it silently.
 const initialColor = props.category
   ? findCategoryColor(props.category.color)?.id
   : CATEGORY_COLORS[0].id
@@ -63,8 +61,7 @@ async function onSubmit() {
       ? await $fetch<CategorySummary>(`/api/categories/${props.category.id}`, { method: 'PUT', body: data })
       : await $fetch<CategorySummary>('/api/categories', { method: 'POST', body: data })
 
-    // A new category only changes the list. An edited one is also printed on
-    // every recipe filed under it, so everything on screen has to be pulled.
+    // Recipes show the category's name and color, so an edit refetches them too.
     await refreshNuxtData(props.category ? undefined : 'categories')
 
     emit('saved', saved)
@@ -114,8 +111,7 @@ async function onSubmit() {
         aria-labelledby="category-form-color-label"
         class="grid grid-cols-8 gap-2 sm:gap-3"
       >
-        <!-- Real radios, visually hidden, for the same reason as the avatar
-             picker in ProfileForm: the browser handles the arrow keys. -->
+        <!-- Native radios for arrow-key support, as in ProfileForm. -->
         <label
           v-for="color in CATEGORY_COLORS"
           :key="color.id"
@@ -130,7 +126,7 @@ async function onSubmit() {
             class="sr-only"
             :value="color.id"
           >
-          <!-- The check sits on white because no single ink reads on all 16. -->
+          <!-- On white because no single ink reads on all 16 colors. -->
           <span v-if="r$.$value.color === color.id" class="flex size-1/2 items-center justify-center rounded-full bg-white">
             <Check class="size-3 text-foreground" :stroke-width="3" />
           </span>

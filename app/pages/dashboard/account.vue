@@ -9,12 +9,9 @@ definePageMeta({
 
 const { user, isLoaded } = useUser()
 
-// Keyed so this shares the sidebar's entry: the avatar shown here and the one
-// in the footer are the same fetch, and saving refreshes both at once.
+// Same key as the sidebar, so a save refreshes both avatars.
 const { data: me } = await useFetch('/api/me', { key: 'me' })
 
-// Shares the dashboard list page's entry — see RecipeSearch for why the key has
-// to be explicit — so the delete warning can name a count for free.
 const { data: recipes } = await useFetch('/api/recipes', {
   key: 'recipes',
   default: () => [] as SerializedRecipe[],

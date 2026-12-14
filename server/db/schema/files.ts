@@ -2,10 +2,8 @@ import { relations } from 'drizzle-orm'
 import { index, integer, pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
 import { usersTable } from './users'
 
-// A file is uploaded before the row that references it exists, so it starts as
-// `pending` and is promoted to `attached` when that row is saved. Anything
-// still `pending` after 7 days was abandoned and gets swept by the cron in
-// server/plugins/cleanup-pending-files.ts.
+// A file is uploaded before the recipe that uses it is saved. It stays `pending`
+// until then, and a cron deletes files left `pending` for 7 days.
 export const fileStatusEnum = pgEnum('file_status', ['pending', 'attached'])
 
 export const filesTable = pgTable('files', {
@@ -13,8 +11,8 @@ export const filesTable = pgTable('files', {
   userId: uuid().references(() => usersTable.id, {
     onDelete: 'cascade',
   }).notNull(),
-  // R2 object key, e.g. recipes/<userId>/<uuid>.webp. Stored instead of a full
-  // URL so the serving origin can change without rewriting rows.
+  // R2 object key, e.g. recipes/<userId>/<uuid>.webp. Not a full URL, so the
+  // serving origin can change.
   key: text().notNull().unique(),
   status: fileStatusEnum().notNull().default('pending'),
   contentType: text().notNull(),

@@ -1,18 +1,12 @@
 import type { UrlRejection } from '~~/shared/lib/recipe-import'
 import { checkImportableUrl } from '~~/shared/lib/recipe-import'
 
-/**
- * Identifies the fetcher honestly and gives site owners somewhere to complain.
- * Some sites behind a bot manager will refuse it; that is their call to make,
- * and the route turns the refusal into a message telling the cook to add the
- * recipe by hand.
- */
+/** Honest on purpose, although some bot managers refuse it. */
 const USER_AGENT = 'RecipebeanBot/1.0 (+https://recipebean.app)'
 
 const DEFAULT_TIMEOUT_MS = 8000
 
-// Redirect chains on recipe sites are short: http→https, then a canonical
-// trailing slash. Three hops covers that with room to spare.
+// Recipe sites need two: http→https, then a canonical trailing slash.
 const MAX_REDIRECTS = 3
 
 const REJECTION_MESSAGES: Record<UrlRejection, string> = {
@@ -24,7 +18,6 @@ const REJECTION_MESSAGES: Record<UrlRejection, string> = {
 }
 
 export interface FetchCappedOptions {
-  /** Hard ceiling on the response body. Enforced while reading, not from the header. */
   maxBytes: number
   /** Sent as the `Accept` header. */
   accept: string
@@ -36,15 +29,11 @@ export interface FetchCappedOptions {
 export interface CappedResponse {
   bytes: Uint8Array
   contentType: string
-  /** Where the chain actually ended, so relative URLs resolve correctly. */
+  /** After redirects. */
   finalUrl: URL
 }
 
-/**
- * Validates a URL for outbound fetching, or throws a 400 the cook can read.
- * The check itself lives in `shared/lib/recipe-import/url.ts` so it is unit
- * tested; this wrapper only turns a rejection into an H3 error.
- */
+/** Throws a 400 for a URL that `checkImportableUrl` rejects. */
 export function assertImportableUrl(input: string): URL {
   const checked = checkImportableUrl(input)
 
@@ -80,8 +69,7 @@ async function readCapped(response: Response, maxBytes: number): Promise<Uint8Ar
         break
 
       total += value.byteLength
-      // Checked as the bytes arrive rather than from Content-Length, which is
-      // absent under chunked encoding and can simply be wrong.
+      // Not from Content-Length, which can be absent or wrong.
       if (total > maxBytes) {
         throw createError({
           statusCode: 413,
@@ -108,12 +96,8 @@ async function readCapped(response: Response, maxBytes: number): Promise<Uint8Ar
 }
 
 /**
- * Fetches a URL on the user's behalf with every limit a worker needs: a
- * timeout, a byte cap, and redirects followed by hand.
- *
- * The manual redirect loop is the point. With `redirect: 'follow'` a public
- * URL could bounce to a private one and the guard on the first URL would have
- * bought nothing, so every hop is re-checked before it is fetched.
+ * Fetches a URL with a timeout and a byte cap. Never use `redirect: 'follow'`: a
+ * public URL can redirect to a private one, so every hop must be checked.
  */
 export async function fetchCapped(target: URL, options: FetchCappedOptions): Promise<CappedResponse> {
   let url = target
@@ -133,8 +117,7 @@ export async function fetchCapped(target: URL, options: FetchCappedOptions): Pro
       })
     }
     catch (error) {
-      // A timeout aborts the signal; DNS, TLS and connection failures all
-      // surface as TypeError. Neither is something the cook can fix.
+      // DNS, TLS and connection failures surface as TypeError.
       const timedOut = error instanceof Error
         && (error.name === 'TimeoutError' || error.name === 'AbortError')
 
@@ -162,8 +145,7 @@ export async function fetchCapped(target: URL, options: FetchCappedOptions): Pro
     }
 
     if (!response.ok) {
-      // 401/403/429 mean a bot manager turned us away, which is a different
-      // problem for the cook than a page that is simply not there.
+      // The codes a bot manager uses to refuse us.
       const blocked = [401, 403, 429, 503].includes(response.status)
       const missing = response.status === 404 || response.status === 410
 
@@ -201,10 +183,7 @@ export async function fetchCapped(target: URL, options: FetchCappedOptions): Pro
   })
 }
 
-/**
- * Decodes a fetched page. Older food blogs still serve windows-1252, and
- * decoding those as UTF-8 turns every curly quote into a replacement character.
- */
+/** Older food blogs still serve windows-1252, which breaks when decoded as UTF-8. */
 export function decodeHtml(bytes: Uint8Array, contentType: string): string {
   const charset = /charset=["']?([\w-]+)/i.exec(contentType)?.[1]
 
