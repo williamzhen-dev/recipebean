@@ -6,24 +6,17 @@ import { readImageMeta } from '~~/shared/lib/image-meta'
 import { extractRecipe } from '~~/shared/lib/recipe-import'
 import { importRecipeSchema } from '~~/shared/schemas/recipes'
 
-// The verified Skinnytaste page is 733KB, and recipe pages are heavy with ads.
-// This is generous enough for the worst of them and still bounded.
+// Recipe pages are heavy with ads: a typical Skinnytaste page is 733KB.
 const MAX_HTML_BYTES = 2 * 1024 * 1024
 
-// The same ceiling POST /api/files applies to a cook's own upload.
+// Keep in sync with POST /api/files.
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024
 
 const HTML_TYPES = ['text/html', 'application/xhtml+xml']
 
 /**
- * Copies the source page's lead photo into our bucket.
- *
- * Best effort by design: a missing or hotlink-protected photo must not cost the
- * cook the recipe text, which is the part that took the work to extract.
- *
- * Note the photo is stored at its published size. `app/utils/image.ts`
- * downscales a cook's own upload in the browser, and there is no equivalent
- * here because sharp cannot run on Workers.
+ * Best effort: a missing or hotlink-protected photo must not fail the import.
+ * Stored at its published size, because sharp cannot run on Workers.
  */
 async function importImage(event: H3Event, userId: string, imageUrl: string) {
   try {
@@ -34,7 +27,7 @@ async function importImage(event: H3Event, userId: string, imageUrl: string) {
       contentTypes: ['image/'],
     })
 
-    // Read from the bytes, not the header, exactly as the upload route does.
+    // From the bytes, not the header, as the upload route does.
     const meta = readImageMeta(bytes)
     if (!meta)
       return null
@@ -49,8 +42,7 @@ async function importImage(event: H3Event, userId: string, imageUrl: string) {
 export default defineEventHandler(async (event) => {
   const user = await requireAuth(event)
 
-  // Not readValidatedBody: a Zod dump is no use to someone who mistyped a link
-  // into a dialog.
+  // Not readValidatedBody: its error is a Zod dump, not a `reason` for the dialog.
   const body = await readBody(event)
   const parsed = importRecipeSchema.safeParse(body)
   if (!parsed.success) {
@@ -69,8 +61,7 @@ export default defineEventHandler(async (event) => {
     contentTypes: HTML_TYPES,
   })
 
-  // Extract against the URL the chain ended on, so relative image paths and the
-  // attribution line both point at the real page.
+  // After redirects, so relative image paths and the attribution are correct.
   const source = page.finalUrl.toString()
   const imported = extractRecipe(decodeHtml(page.bytes, page.contentType), source)
 

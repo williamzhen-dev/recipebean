@@ -15,7 +15,6 @@ const { data, status } = await useFetch(`/api/recipes/${recipeId.value}`)
 const isFavorite = ref(data.value?.isFavorite ?? false)
 const { servings, isChecked, setChecked } = useCookingProgress(String(recipeId.value), data.value)
 
-/** How far the cook has moved the stepper from the recipe's own yield. */
 const factor = computed(() => {
   const base = data.value?.servings ?? 0
   return base > 0 ? servings.value / base : 1
@@ -128,7 +127,6 @@ async function toggleFavorite() {
         </div>
 
         <div class="relative flex flex-col md:grid md:grid-cols-[330px_1fr] gap-10">
-          <!-- Ingredients -->
           <div class="relative w-full md:sticky md:top-6 self-start flex flex-col gap-3 py-6 px-4 border bg-white rounded-xl">
             <h2 class="font-serif font-medium text-2xl">
               Ingredients
@@ -179,7 +177,6 @@ async function toggleFavorite() {
             </div>
           </div>
 
-          <!-- Instructions -->
           <div class="flex flex-col gap-3">
             <h2 class="font-serif font-medium text-2xl">
               Method

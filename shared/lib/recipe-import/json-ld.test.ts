@@ -3,8 +3,6 @@ import { findRecipeNode, hasType, parseJsonLdBlocks } from './json-ld'
 
 describe('parseJsonLdBlocks', () => {
   it('keeps the good blocks when a neighbour is malformed', () => {
-    // Sites ship a template-mangled block next to a valid one all the time, and
-    // the valid one is usually the recipe.
     expect(parseJsonLdBlocks(['{"a":1,}', '{"b":2}'])).toEqual([{ b: 2 }])
   })
 })

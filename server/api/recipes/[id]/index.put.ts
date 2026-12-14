@@ -19,7 +19,6 @@ export default defineEventHandler(async (event) => {
   const { categoryIds, ...recipeData } = await readValidatedBody(event, updateRecipeSchema.parse)
 
   await db.transaction(async (tx) => {
-    // The ownership check and the previous banner come from the same read.
     const existing = await tx.query.recipesTable.findFirst({
       columns: { id: true, imageFileId: true },
       where: and(
@@ -32,8 +31,8 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 404, statusMessage: 'Recipe not found' })
 
     if (recipeData.imageFileId !== existing.imageFileId) {
-      // Claim the new banner the same way the create route does: scoping to the
-      // current user and to `pending` stops one recipe stealing another's image.
+      // The user and `pending` conditions stop a recipe from taking another's
+      // image. Keep in sync with the create route.
       if (recipeData.imageFileId) {
         const [file] = await tx
           .update(filesTable)
@@ -49,8 +48,7 @@ export default defineEventHandler(async (event) => {
           throw createError({ statusCode: 400, statusMessage: 'Image is not available' })
       }
 
-      // Release the old banner back to `pending` so the nightly sweep in
-      // server/plugins/cleanup-pending-files.ts drops the object and the row.
+      // Back to `pending`, so the nightly sweep deletes the old banner.
       if (existing.imageFileId) {
         await tx
           .update(filesTable)

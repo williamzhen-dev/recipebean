@@ -5,28 +5,6 @@ import { cn } from '~/lib/utils'
 
 definePageMeta({
   layout: false,
-  // middleware: async () => {
-  //   const { isLoaded, signUp, setActive } = useSignUp()
-
-  //   try {
-  //     await until(isLoaded).toBe(true, { timeout: 5000, throwOnTimeout: true })
-  //   }
-  //   catch {
-  //     return navigateTo('/sign-up')
-  //   }
-
-  //   const status = signUp.value?.status
-  //   const hasPendingEmail = !!signUp.value?.emailAddress
-
-  //   if (!status || !setActive.value || !hasPendingEmail || status === 'abandoned') {
-  //     return navigateTo('/sign-up')
-  //   }
-
-  //   if (status === 'complete' && signUp.value.createdSessionId) {
-  //     await setActive.value({ session: signUp.value.createdSessionId })
-  //     return navigateTo('/dashboard')
-  //   }
-  // },
 })
 
 const { isLoaded, signUp, setActive } = useSignUp()

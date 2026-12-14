@@ -34,8 +34,7 @@ describe('decodeHtmlEntities', () => {
   })
 
   it('decodes exactly once, so double-encoded text keeps its escape', () => {
-    // Recipe plugins do emit this. Decoding twice would invent an apostrophe
-    // the publisher never wrote.
+    // Recipe plugins do emit this.
     expect(decodeHtmlEntities('it&amp;#39;s')).toBe('it&#39;s')
   })
 

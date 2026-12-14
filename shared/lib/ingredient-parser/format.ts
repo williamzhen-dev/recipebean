@@ -5,14 +5,9 @@ const ASCII_TO_UNICODE: Record<string, string> = Object.fromEntries(
   Object.entries(UNICODE_FRACTIONS).map(([symbol, ascii]) => [ascii, symbol]),
 )
 
-/**
- * Denominators a cook can actually measure. Searching every denominator up to 16
- * turns a scaled 2.1 into "2⅒" and 0.9 into "9/10"; anything outside this set
- * reads better as a decimal.
- */
+/** Denominators a cook can measure. Others read better as a decimal: 2.1, not "2⅒". */
 const KITCHEN_DENOMINATORS = [2, 3, 4, 6, 8]
 
-/** Snap to a fraction only when the value is genuinely close to one. */
 const FRACTION_TOLERANCE = 1e-3
 
 const EPSILON = 1e-6
@@ -89,10 +84,7 @@ function formatQuantityValue(n: number): string {
   return `${sign}${whole} ${ascii}`
 }
 
-/**
- * Renders a stored unit key for display. The parser stores the UNIT_DEFS key
- * (`fl_oz`, `cup`), which is not what a cook should read.
- */
+/** `unit` is a UNIT_DEFS key, e.g. `fl_oz`. */
 export function formatUnit(unit: string, count: number): string {
   const def = UNIT_DEFS[unit]
 
@@ -119,8 +111,7 @@ export function formatIngredient(ingredient: Ingredient): string {
   }
 
   if (ingredient.unit) {
-    // A range pluralises off its upper bound: "1-2 cups". With no quantity at
-    // all the count is unknown, so fall back to the plural.
+    // A range uses its upper bound: "1-2 cups".
     const count = ingredient.quantity
       ? ingredient.quantity.max ?? ingredient.quantity.min
       : 0

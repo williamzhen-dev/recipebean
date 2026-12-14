@@ -8,15 +8,9 @@ import { useMediaBucket } from '~~/server/utils/media'
 const DELETE_BATCH_SIZE = 500
 
 /**
- * Closes the account for good: every recipe, collection and uploaded photo
- * goes with it.
- *
- * The three steps run in the order that fails safest. R2 first, because the
- * rows that name those keys are about to disappear and nothing would ever
- * collect the objects again — the nightly sweep only looks at `pending` rows.
- * Clerk second, because deleting the Clerk user fires the `user.deleted`
- * webhook, which removes the row on its own if the last step never runs.
- * The row last, which cascades to recipes, categories and file rows.
+ * Closes the account for good. The order fails safest: R2 first, because only
+ * the file rows name those keys; then Clerk, whose `user.deleted` webhook removes
+ * the user row if the last step never runs; then the row, which cascades.
  */
 export default defineEventHandler(async (event) => {
   const user = await requireAuth(event)

@@ -12,8 +12,7 @@ const IPV4_RE = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/
 function isPrivateIpv4(a: number, b: number): boolean {
   if (a === 0 || a === 10 || a === 127)
     return true
-  // 169.254/16 is link-local, and 169.254.169.254 is the cloud metadata
-  // endpoint on every major provider. It is the reason this function exists.
+  // Link-local, including the cloud metadata endpoint 169.254.169.254.
   if (a === 169 && b === 254)
     return true
   if (a === 172 && b >= 16 && b <= 31)
@@ -42,8 +41,7 @@ function isPrivateHost(hostname: string): boolean {
     return isPrivateIpv4(octets[0]!, octets[1]!)
   }
 
-  // IPv6 literal. Only global unicast (2000::/3) is public; loopback,
-  // link-local, unique-local and IPv4-mapped addresses all fall outside it.
+  // IPv6 literal. Only global unicast (2000::/3) is public.
   if (host.includes(':'))
     return !/^[23]/.test(host)
 
@@ -51,19 +49,11 @@ function isPrivateHost(hostname: string): boolean {
 }
 
 /**
- * Decides whether a URL is safe to fetch on the user's behalf.
+ * Server-side request forgery guard. The caller must check every redirect hop.
  *
- * This is the server-side request forgery guard. It cannot stop DNS rebinding —
- * a public hostname whose A record points at a private address — and it does
- * not try to. On deployed Workers that case is largely closed by the runtime,
- * which egresses through Cloudflare and has no route to a metadata service or
- * to anyone's LAN. The case this guard really carries is `nuxt dev`, where the
- * same code runs on a developer's machine and can reach the local network.
- *
- * Redirects are the other hole, and the caller closes it by re-checking every
- * hop rather than letting fetch follow them.
- *
- * Pure on purpose: it lives beside the extractor so the unit tests cover it.
+ * It does not stop a public hostname that resolves to a private address. Deployed
+ * Workers have no route to a private network, but `nuxt dev` runs on a machine
+ * that can reach its LAN.
  */
 export function checkImportableUrl(input: string): UrlCheck {
   let url: URL
@@ -81,8 +71,7 @@ export function checkImportableUrl(input: string): UrlCheck {
   if (url.username.length > 0 || url.password.length > 0)
     return { ok: false, reason: 'credentials' }
 
-  // URL blanks the port when it is the default for the scheme, so anything
-  // left here is a non-standard port — the shape a port scan takes.
+  // URL blanks a default port, so this rejects non-standard ones (port scans).
   if (url.port.length > 0)
     return { ok: false, reason: 'port' }
 

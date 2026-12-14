@@ -15,8 +15,6 @@ export default defineEventHandler(async (event) => {
   const params = await getValidatedRouterParams(event, paramsSchema.parse)
 
   await db.transaction(async (tx) => {
-    // Scoping the delete to the user makes a foreign id a 404 rather than a
-    // silent no-op. `recipes_categories` rows go with it via cascade.
     const [recipe] = await tx
       .delete(recipesTable)
       .where(and(
@@ -28,8 +26,7 @@ export default defineEventHandler(async (event) => {
     if (!recipe)
       throw createError({ statusCode: 404, statusMessage: 'Recipe not found' })
 
-    // Without this the banner stays `attached` forever: the sweep only looks at
-    // `pending` rows, so the R2 object would leak.
+    // The sweep only looks at `pending` rows, so the R2 object would leak.
     if (recipe.imageFileId) {
       await tx
         .update(filesTable)

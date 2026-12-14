@@ -7,8 +7,8 @@ const props = defineProps<{
   category: CategorySummary
 }>()
 
-// The parent refreshes the data: the category's own page has to leave first, or
-// it would flash "not found" on the way out.
+// The parent refreshes the data: the category's own page must navigate away
+// first, or it flashes "not found".
 const emit = defineEmits<{
   deleted: []
 }>()
@@ -62,8 +62,7 @@ async function onDelete() {
       </DropdownMenuContent>
     </DropdownMenu>
 
-    <!-- Siblings of the menu, not children: the menu unmounts its content as it
-         closes and would take an open dialog with it. -->
+    <!-- Not inside the menu: it unmounts its content on close, dialogs included. -->
     <CategoryDialog v-model:open="editing" :category="props.category" />
 
     <Dialog v-model:open="confirmingDelete">

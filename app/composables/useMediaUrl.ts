@@ -1,10 +1,6 @@
 /**
- * Resolves an R2 object key to a URL.
- *
- * Locally `mediaBaseUrl` is blank, so keys resolve to the /api/media worker
- * route reading Miniflare's on-disk R2. In production it is the bucket's
- * custom domain, so images load from the edge without invoking the worker.
- * Components only ever see a key, so switching between the two is one env var.
+ * Resolves an R2 object key to a URL. `mediaBaseUrl` is the bucket's custom
+ * domain in production and blank locally, where /api/media serves the object.
  */
 export function useMediaUrl() {
   const config = useRuntimeConfig()

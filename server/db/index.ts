@@ -10,8 +10,7 @@ interface HyperdriveBinding {
   connectionString: string
 }
 
-// Builds a client from a Hyperdrive connection string. Callers that own the
-// pool must `await close()`; request handlers can ignore it (see `useDb`).
+// Outside a request, the caller must `await close()`.
 export function createDb(connectionString: string): { db: Database, close: () => Promise<void> } {
   const pool = new Pool({ connectionString })
   const db = drizzle({ client: pool, schema, casing: 'snake_case' })
@@ -19,11 +18,9 @@ export function createDb(connectionString: string): { db: Database, close: () =>
   return { db, close: () => pool.end() }
 }
 
-// Cloudflare Workers forbid reusing a database connection across requests, so
-// the client must be created per-request and never cached in module scope.
-// Hyperdrive pools the underlying connection to the origin database, so
-// creating a new client on each request is cheap, and it tears the client down
-// automatically when the request ends (no manual `end()` required).
+// Workers forbid reusing a connection across requests, so never cache this in
+// module scope. Hyperdrive pools the real connection and closes the client when
+// the request ends.
 export function useDb(event: H3Event): Database {
   const cached = event.context.db as Database | undefined
   if (cached)

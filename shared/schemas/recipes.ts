@@ -42,8 +42,7 @@ export const createRecipeSchema = z.object({
   categoryIds: z.array(z.uuid()),
 })
 
-// An update replaces the whole recipe body, categories included, so it takes
-// the same shape as a create.
+// An update replaces the whole recipe: a category left out is removed.
 export const updateRecipeSchema = createRecipeSchema
 
 export const toggleFavoriteSchema = z.object({
@@ -57,17 +56,14 @@ export const importRecipeSchema = z.object({
 
 // The value the recipe form holds and submits, shared by the create and edit pages.
 export type RecipeInput = z.infer<typeof createRecipeSchema>
-// Response body of POST /api/import/recipe. It seeds the form and nothing
-// else: `categoryIds` is left off because categories are the cook's own and no
-// recipe page can supply them, and `imageKey` rides along so the page can show
-// the banner it just stored.
+// Response body of POST /api/import/recipe. `imageKey` lets the page show the
+// banner the import stored.
 export type ImportedRecipeResponse = Omit<RecipeInput, 'categoryIds'> & {
   imageKey: string | null
 }
 export type RecipeIngredient = z.infer<typeof recipeIngredientSchema>
 export type RecipeInstruction = z.infer<typeof recipeInstructionSchema>
-// The recipe GET routes join the banner image and the categories, so the
-// serialized shape carries both alongside the recipe columns.
+// A recipe as the GET routes return it.
 export type SerializedRecipe = Serialize<
   typeof recipesTable.$inferSelect & {
     image: typeof filesTable.$inferSelect | null

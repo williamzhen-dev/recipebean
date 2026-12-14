@@ -5,9 +5,6 @@ export interface ImageMeta {
   height: number
 }
 
-// Formats the upload endpoint accepts. WebP is what the browser encodes to in
-// app/utils/image.ts; JPEG and PNG are kept for clients whose canvas cannot
-// produce WebP.
 const JPEG = { contentType: 'image/jpeg', extension: 'jpg' }
 const PNG = { contentType: 'image/png', extension: 'png' }
 const WEBP = { contentType: 'image/webp', extension: 'webp' }
@@ -147,13 +144,7 @@ function readWebpMeta(bytes: Uint8Array): ImageMeta | null {
   return null
 }
 
-/**
- * Identifies an image from its header bytes.
- *
- * The upload endpoint uses this instead of the request's Content-Type so that
- * the stored type and dimensions never come from a client claim. Returns null
- * for anything that is not a JPEG, PNG or WebP with a readable header.
- */
+/** Returns null for anything that is not a JPEG, PNG or WebP with a readable header. */
 export function readImageMeta(bytes: Uint8Array): ImageMeta | null {
   const meta = readPngMeta(bytes) ?? readJpegMeta(bytes) ?? readWebpMeta(bytes)
 

@@ -13,11 +13,7 @@ export function asArray(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [value]
 }
 
-/**
- * Parses each block on its own. Sites routinely ship one malformed block — a
- * template that emitted a trailing comma, an unescaped newline — next to a
- * perfectly good one, and the good one is usually the recipe.
- */
+/** Sites often ship a malformed block next to a good one, so a bad block is skipped. */
 export function parseJsonLdBlocks(blocks: string[]): unknown[] {
   const documents: unknown[] = []
 
@@ -26,7 +22,7 @@ export function parseJsonLdBlocks(blocks: string[]): unknown[] {
       documents.push(JSON.parse(block))
     }
     catch {
-      // Skip it. A broken neighbour must not hide a valid recipe.
+      // A broken block must not hide a valid recipe.
     }
   }
 
@@ -34,9 +30,8 @@ export function parseJsonLdBlocks(blocks: string[]): unknown[] {
 }
 
 /**
- * True when `@type` names the wanted type. Handles the three shapes seen in the
- * wild: a bare string, an array (`["Recipe", "NewsArticle"]`), and a full IRI
- * (`http://schema.org/Recipe`).
+ * `@type` can be a bare string, an array (`["Recipe", "NewsArticle"]`), or a full
+ * IRI (`http://schema.org/Recipe`).
  */
 export function hasType(value: unknown, wanted: string): boolean {
   if (!isNode(value))
@@ -55,11 +50,8 @@ export function hasType(value: unknown, wanted: string): boolean {
 }
 
 /**
- * Breadth-first search for the Recipe node across every parsed document.
- *
- * Breadth-first rather than depth-first on purpose: a page that carries both a
- * top-level `@graph` Recipe and a nested one (a "related recipes" card, say)
- * means the shallow node, which describes the page itself.
+ * Breadth-first on purpose: the shallowest Recipe describes the page itself, and a
+ * nested one can be a "related recipes" card.
  */
 export function findRecipeNode(documents: unknown[]): JsonLdNode | null {
   const queue: { value: unknown, depth: number }[] = documents.map(value => ({ value, depth: 0 }))
@@ -84,8 +76,7 @@ export function findRecipeNode(documents: unknown[]): JsonLdNode | null {
     if (hasType(value, 'Recipe'))
       return value
 
-    // Only the containers that legitimately wrap a Recipe. Walking every value
-    // would drag in review bodies and nutrition blocks for nothing.
+    // Only the containers that can wrap a Recipe.
     for (const key of ['@graph', 'mainEntity', 'mainEntityOfPage', 'itemListElement', 'item'] as const) {
       if (value[key] != null)
         queue.push({ value: value[key], depth: depth + 1 })

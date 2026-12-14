@@ -8,9 +8,8 @@ definePageMeta({ layout: false })
 
 const { isLoaded, signIn, setActive } = useSignIn()
 
-// Clerk's reset flow is a sign-in: `create` with the reset strategy mails a
-// code, and `attemptFirstFactor` with that code and the new password both
-// changes the password and signs the user in.
+// Clerk's reset flow is a sign-in: the last step changes the password and signs
+// the user in.
 const step = ref<'email' | 'reset'>('email')
 
 const { r$: email$ } = useRegleSchema({
@@ -26,7 +25,7 @@ const { r$: reset$ } = useRegleSchema({
   password: '',
 }, z.object({
   code: z.string().length(6, { error: 'Enter all 6 digits' }),
-  // Matches the sign-up form's rule.
+  // Keep in sync with the sign-up form.
   password: z.string().min(8, { error: 'Minimum 8 characters' }),
 }), {
   autoDirty: false,
@@ -99,8 +98,8 @@ async function onReset() {
       return
     }
 
-    // The password is changed, but the account still wants a second step.
-    // The login page knows how to ask for it.
+    // The password is changed, but the account wants a second step, which only
+    // the login page supports.
     console.warn('Unhandled sign-in status after reset', attempt.status)
     await navigateTo('/login')
   }

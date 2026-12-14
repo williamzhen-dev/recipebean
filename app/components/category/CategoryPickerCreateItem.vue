@@ -4,7 +4,6 @@ import { ListboxItem } from 'reka-ui'
 import { useCommand } from '@/components/ui/command'
 
 const props = defineProps<{
-  /** Names already in use, so an exact match is never offered as new. */
   existingNames: string[]
 }>()
 
@@ -12,9 +11,8 @@ const emit = defineEmits<{
   create: [name: string]
 }>()
 
-// A bare ListboxItem rather than a CommandItem: Command hides its own items
-// when they do not match the search, and this row has to outlive the search
-// while still being reachable with the arrow keys.
+// The row is a bare ListboxItem because a CommandItem is hidden when it does not
+// match the search.
 const { filterState } = useCommand()
 
 const newName = computed(() => {

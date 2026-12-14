@@ -8,8 +8,7 @@ const error = ref<string | null>(null)
 
 const importOpen = ref(false)
 
-// "Add recipe" on a category page links here with its id, so the form opens
-// with that category picked and Cancel leads back to it.
+// Set by the "Add recipe" links on a category page.
 const fromCategory = z.uuid().safeParse(useRoute().query.category).data
 const cancelTo = fromCategory ? `/dashboard/collections/${fromCategory}` : '/dashboard'
 
@@ -18,9 +17,8 @@ const initialValue = ref<Partial<RecipeInput>>({
 })
 const initialImageUrl = ref<string | null>(null)
 
-// RecipeForm seeds its Regle state once at setup, so an import that lands after
-// mount has to remount it. Bumping this key is that remount, and it doubles as
-// the "something has already been imported" flag.
+// RecipeForm is seeded once at setup, so an import bumps this key to remount it.
+// Above 0 also means that something was imported.
 const formKey = ref(0)
 const form = useTemplateRef('form')
 

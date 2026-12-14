@@ -46,8 +46,8 @@ async function onDelete() {
 
   try {
     await $fetch(`/api/recipes/${recipeId.value}`, { method: 'DELETE' })
-    // The form's picker holds the categories entry open across this navigation,
-    // so without a refresh the dashboard would inherit the old recipe counts.
+    // The form's picker keeps this entry alive across the navigation, so the
+    // dashboard would show the old recipe counts.
     await refreshNuxtData('categories')
     await navigateTo('/dashboard')
   }

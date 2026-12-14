@@ -4,8 +4,7 @@ import { useRegleSchema } from '@regle/schemas'
 import { PFP, pfpLabel } from '~~/shared/misc/pfp'
 import { updateAccountSchema } from '~~/shared/schemas/account'
 
-// Seeded once at setup, like RecipeForm, so the page has to mount this behind a
-// `v-if` on the Clerk user and the `me` fetch.
+// Seeded once at setup, so the page must mount this behind a `v-if` on its data.
 const props = defineProps<{
   firstName: string
   lastName: string
@@ -34,9 +33,7 @@ const initials = computed(() =>
     .toUpperCase() || 'U',
 )
 
-// The props follow a successful save — Clerk is reloaded and the `me` entry
-// refetched — so this settles back to false on its own once the round trip
-// lands, and the button has no separate "clean" flag to keep in step.
+// Turns false by itself after a save, because the save refreshes the props.
 const changed = computed(() =>
   r$.$value.firstName.trim() !== props.firstName
   || r$.$value.lastName.trim() !== props.lastName
@@ -59,8 +56,7 @@ async function onSubmit() {
   try {
     await $fetch('/api/me', { method: 'PATCH', body: data })
 
-    // The sidebar reads the name from Clerk and the avatar from `/api/me`, so
-    // both copies have to be pulled again before it shows the new profile.
+    // The name lives in Clerk and the avatar in `/api/me`.
     await user.value?.reload()
     await refreshNuxtData('me')
 
@@ -157,8 +153,7 @@ async function onSubmit() {
             aria-labelledby="account-pfp-label"
             class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-3"
           >
-            <!-- A real radio, visually hidden: arrow-key roving and the checked
-                 state come from the browser rather than from a keydown handler. -->
+            <!-- A native radio for arrow-key support. -->
             <label
               v-for="(icon, id) in PFP"
               :key="icon"

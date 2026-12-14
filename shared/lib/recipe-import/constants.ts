@@ -1,9 +1,4 @@
-/**
- * Budgets for walking untrusted JSON. Every page we import comes from a
- * stranger's server, so each traversal and each field has a ceiling — a hostile
- * or merely broken document must not be able to spend the worker's whole CPU
- * slice or memory.
- */
+/** Limits for untrusted pages, so a hostile one cannot exhaust the worker's CPU or memory. */
 export const MAX_JSON_LD_BLOCKS = 32
 export const MAX_GRAPH_NODES = 2000
 export const MAX_GRAPH_DEPTH = 8
@@ -11,23 +6,16 @@ export const MAX_INGREDIENTS = 250
 export const MAX_INSTRUCTIONS = 250
 export const MAX_FIELD_CHARS = 4000
 
-/**
- * A week. Longer than this is bad data — a mis-read `P1M` (one month), not a
- * recipe — and the form's number inputs should not have to render it.
- */
+/** A week. Longer is bad data, not a recipe. */
 export const MAX_MINUTES = 60 * 24 * 7
 
-/**
- * `createRecipeSchema.servings` is a positive int, so extraction must never
- * hand back 0. The upper bound catches yields like "makes 2000 cookies".
- */
+/** `createRecipeSchema.servings` rejects 0. The maximum catches "makes 2000 cookies". */
 export const MIN_SERVINGS = 1
 export const MAX_SERVINGS = 1000
 
 /**
- * The named entities that actually turn up in recipe JSON-LD. The full HTML5
- * table is 2000+ entries and is not worth the bundle size on a worker;
- * anything missing is left as literal text rather than mangled.
+ * Only the entities that turn up in recipe JSON-LD: the full HTML5 table has
+ * 2000+ entries. Others stay as literal text.
  */
 export const NAMED_ENTITIES: Record<string, string> = {
   amp: '&',

@@ -1,24 +1,16 @@
 const isProtectedRoute = createRouteMatcher(['/dashboard(.*)'])
 const isAuthRoute = createRouteMatcher(['/login', '/forgot-password', '/sign-up(.*)', '/sso-callback'])
 
-// Clerk JS is fetched after hydration, so the first client navigation has to
-// wait for it. Later navigations must not wait, and this flag is what stops
-// them. `isLoaded` reports false in two different situations: before Clerk JS
-// has loaded, and during the short transitive state that `signOut()` sets while
-// it awaits its own redirect. Waiting in the second case deadlocks. Clerk sets
-// `session`/`user` to undefined, then awaits `navigate('/login')`, and only
-// restores the signed-out state after that navigation resolves — but the
-// navigation is this middleware, so nothing ever resolves and the redirect
-// never happens.
+// Only the first client navigation may wait for `isLoaded`. It is also false
+// while `signOut()` awaits its own redirect, and that redirect runs this
+// middleware, so waiting then would deadlock.
 //
-// Module scope is safe here because the handler returns before this is read on
-// the server.
+// Module scope is safe: the handler returns before this is read on the server.
 let clerkHasLoaded = false
 
 export default defineNuxtRouteMiddleware(async (to) => {
-  // Auth redirects only matter client-side: protected and auth routes are all
-  // `ssr: false`, and `/` is public. Running this during the server prerender of
-  // `/` would block on `until(isLoaded)` (Clerk never "loads" in that context).
+  // Clerk never loads during the prerender of `/`, so `until(isLoaded)` would
+  // block. Every other route is `ssr: false`.
   if (import.meta.server)
     return
 
@@ -31,18 +23,12 @@ export default defineNuxtRouteMiddleware(async (to) => {
     clerkHasLoaded = true
   }
 
-  // Same transitive state, reached the other way. `setActive` also blanks
-  // `session`/`user`, awaits its own redirect, and restores the real state only
-  // once that navigation resolves — so Clerk's post-OAuth redirect to
-  // /dashboard arrives here looking signed out and was bounced to /login,
-  // flashing the login page before the callback page could finish. Clerk picked
-  // that redirect while holding the real state, so let it through untouched.
+  // Clerk's own redirect, from `signOut()` or `setActive()`. Clerk blanks the
+  // session until the navigation resolves, so a post-OAuth redirect to
+  // /dashboard looks signed out here and must not be bounced to /login.
   if (!isLoaded.value)
     return
 
-  // `isSignedIn` is undefined, not false, while Clerk is mid-sign-out. That
-  // reads as "not signed in" below, which is what we want: the redirect to
-  // /login is let through instead of being bounced back to /dashboard.
   if (isProtectedRoute(to) && !isSignedIn.value) {
     return navigateTo(`/login?r=${encodeURIComponent(to.fullPath)}`)
   }

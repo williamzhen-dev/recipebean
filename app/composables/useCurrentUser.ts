@@ -9,20 +9,15 @@ export interface CurrentUser {
 }
 
 /**
- * The signed-in user as the dashboard chrome shows it: name and email from
- * Clerk, avatar from our own profile row, and the cookbook size. Null until
- * all of that has loaded. The sidebar footer and the mobile top bar both call
- * this; the fetches are keyed, so the second caller costs no extra request.
+ * The signed-in user: name and email from Clerk, avatar from our own row, and
+ * the recipe count. Null until all of that has loaded.
  */
 export function useCurrentUser() {
   const { user, isLoaded } = useUser()
-  // Keyed so the account page shares this entry and a saved avatar lands in
-  // the menu without a second request.
+  // Same key as the account page, so a saved avatar shows in the menu.
   const { data: me } = useFetch('/api/me', { key: 'me' })
 
-  // Shares the dashboard list page's asyncData entry — see RecipeSearch for
-  // why the key has to be explicit — so the count costs no extra request and
-  // refetches whenever a recipe is added or deleted.
+  // Same key as the dashboard list page, so the count follows adds and deletes.
   const { data: recipes } = useFetch('/api/recipes', {
     key: 'recipes',
     default: () => [] as SerializedRecipe[],

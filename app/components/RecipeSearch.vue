@@ -8,18 +8,16 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 const { open } = useRecipeSearch()
 const { mediaUrl } = useMediaUrl()
 
-// Shares one asyncData entry with the dashboard list page. The explicit key is
-// what makes that true: without it Nuxt derives a key from the call site, so the
-// two calls got separate entries and each made its own request. `defer` keeps it
-// to one request when both mount together — the default `cancel` would abort the
-// page's in-flight fetch and start a second one.
+// The explicit key shares one entry with every other `recipes` fetch; Nuxt's
+// default key is per call site. `defer` because the default `cancel` would abort
+// the page's in-flight fetch and start a second one.
 const { data: recipes } = useFetch('/api/recipes', {
   key: 'recipes',
   default: () => [] as SerializedRecipe[],
   dedupe: 'defer',
 })
 
-// Text the built-in Command filter matches against (name is visible, ingredients are sr-only).
+// Rendered sr-only, because Command filters on an item's text content.
 function ingredientText(recipe: SerializedRecipe) {
   return recipe.ingredients
     .filter(i => i.type === 'ingredient')

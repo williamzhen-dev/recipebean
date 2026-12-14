@@ -12,8 +12,7 @@ describe('parseDurationMinutes', () => {
   })
 
   it('ignores the months field instead of reading it as minutes', () => {
-    // "P1M" is one month. Read positionally it would become one minute, which
-    // is a plausible-looking cook time and therefore the worse failure.
+    // "P1M" is one month, not one minute.
     expect(parseDurationMinutes('P1M')).toBe(0)
     expect(parseDurationMinutes('P1MT45M')).toBe(45)
   })

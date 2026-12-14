@@ -9,8 +9,7 @@ const props = defineProps<{
   initialUrl?: string | null
 }>()
 
-// The file id, assigned once the upload lands. The recipe form submits this and
-// the server flips the row from `pending` to `attached`.
+// The uploaded file's id.
 const fileId = defineModel<string | null>({ required: true })
 
 const dropZone = useTemplateRef<HTMLDivElement>('dropZone')
@@ -19,8 +18,7 @@ const previewUrl = ref<string | null>(null)
 const uploading = ref(false)
 const error = ref<string | null>(null)
 
-// A local preview wins. Otherwise fall back to the saved banner, but only while
-// the model still holds an id — clearing the image must clear the banner too.
+// The id check makes clearing the image clear the saved banner too.
 const displayUrl = computed(() => previewUrl.value ?? (fileId.value ? props.initialUrl ?? null : null))
 
 function clearPreview() {
@@ -38,8 +36,6 @@ async function upload(file: File) {
   uploading.value = true
 
   try {
-    // Downscale before sending. `sharp` cannot run on Workers, so this is where
-    // resizing happens.
     const { blob } = await processImage(file)
 
     clearPreview()
@@ -51,8 +47,7 @@ async function upload(file: File) {
       headers: { 'content-type': blob.type },
     })
 
-    // Replacing an image just drops the old id. That row stays `pending` and
-    // the nightly sweep collects it.
+    // A replaced upload stays `pending`, so the nightly sweep collects it.
     fileId.value = uploaded.id
   }
   catch (err) {

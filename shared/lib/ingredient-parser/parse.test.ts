@@ -12,9 +12,7 @@ describe('parseIngredient comments', () => {
   })
 
   it('keeps a nested aside in one piece', () => {
-    // Recipe sites publish nested brackets; a cook typing a line by hand does
-    // not. A non-nesting match used to stop at the inner ")" and leave the
-    // stray bracket sitting in the product name.
+    // A non-nesting match would leave a stray ")" in the product name.
     const parsed = parseIngredient('24 ounces cottage cheese (from 2 containers, Good Culture (or ricotta))')
 
     expect(parsed.product).toBe('cottage cheese')
